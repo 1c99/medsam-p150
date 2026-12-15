@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: Apache-2.0
+# tt-model-manager container manifest (schema 5.1): MedSAM (SAM ViT-B, box prompt) on one Blackhole p150.
+#
+# Run every tt-model command from this directory: source.tt_metal and extra_code[].root resolve against the
+# process CWD, not this file; --out must point outside this directory (package deletes <out>/<name> first).
+#   python -c "from tt_kernel.container_manifest import load_container_manifest as L; L('tt-model.yaml', check_sources=True)"
+#   tt-model package --container tt-model.yaml --out <build-dir>                     (amd64 + Docker)
+#   code/scripts/container_smoke.sh <build-dir>/medsam-p150 20000 --profile fast      (then --profile accurate; p150)
+#   tt-model push <build-dir>/medsam-p150 --publish                                   (the owner)
+# The published README.md is generated from card: below. README.md in this directory is developer documentation.
+schema: "5.1"
+
+repo: "1c99/medsam-p150"
+name: "medsam-p150"
+
+# A pointer, never in the image. The official checkpoint is on the MedSAM authors' Google Drive (not an HF repo);
+# this third-party HF repo holds a byte-identical copy (sha256 34b34b78...be74, checked by the app on every load,
+# code/tt_medsam/weights.py). MEDSAM_WEIGHTS_DIR takes the official file instead.
+weights:
+  repo: "Aniketg6/Fine-Tuned-MedSAM"
+  revision: "674b6d7927359beb26a5aa51f76d580a9c35720a"
+  allow_patterns: ["medsam_vit_b.pth"]
+
+kind: tt-dit-server        # the package's own FastAPI app under uvicorn
+arch: blackhole
+
+source:
+  tt_metal:
+    repo: "https://github.com/tenstorrent/tt-metal.git"
+    ref: "18b718f8cc9c9f15ecec754e28489d1dc915dd81"     # v0.81.0-rc1, unpatched
+  # Schema minimum: the port imports nothing from tt-metal's models/.
+  code:
+    - models/common/lightweightmodule.py
+  # Copied over /opt/tt-metal/<path> in the image (PYTHONPATH=/opt/tt-metal). This is the whole shipped code tree:
+  # tt_medsam (API, server, reference, tt, host, samples, tests) and scripts. Never list a file tt-metal's root also has.
+  # Not shipped: eval/, the upstream and third-party reference copies (some under non-permissive licences),
+  # eval/goldens/, packaging/, tools/, the bring-up reports, README.md, code/conftest.py.
+  extra_code:
+    - root: code
+      paths:
+        - tt_medsam
+        - scripts
+        - PYTHON.md
+  ubuntu: "22.04"
+  python: "3.12"
+
+runtime:
+  app: "tt_medsam.server.app:app"
+  mesh_shape_env: TT_MESH_SHAPE
+  # On top of the kind defaults (fastapi, uvicorn, pydantic>=2, pillow) and the pinned torch. numpy stays < 2 (ttnn).
+  packages:
+    - "numpy>=1.24.4,<2"
+    - "scikit-image>=0.22"
+    - huggingface_hub
+
+serve:
+  port: 20000
+  hardware: p150
+  mesh_device: P150
+  env:
+    TT_WEIGHTS_REVISION: "674b6d7927359beb26a5aa51f76d580a9c35720a"   # the app reads TT_MODEL_WEIGHTS_REVISION first, then this
+    TT_METAL_VISIBLE_DEVICES: "0"
+    HF_HUB_DISABLE_IMPLICIT_TOKEN: "1"     # public, ungated weights: never send a stored token
+    MEDSAM_BACKEND: "tt"                   # the image never serves cpu_fp32; a device failure stops the server
+
+# Precision profiles: every dtype and kernel choice comes from code/tt_medsam/tt/profiles.py PROFILES[MEDSAM_PROFILE].
+serve_profiles:
+  - name: fast
+    description: "Encoder bfloat8_b weights, HiFi2, bf16 accumulation, approximate exp/GELU; decoder bf16 HiFi4 fp32-accumulate"
+    env:
+      MEDSAM_PROFILE: fast
+  - name: accurate
+    description: "Encoder bf16 weights, HiFi4, fp32 accumulation, exact exp/GELU; decoder bf16 HiFi4 fp32-accumulate"
+    env:
+      MEDSAM_PROFILE: accurate
+default_profile: fast
+
+# Build-time assertions run inside the finished image as uid 1000, no device, no weights.
+verify:
+  - "import tt_medsam.server.app as a; assert a.app"
+  - "from tt_medsam.server.app import parse_mesh_shape as p; assert p('1x1') == p('(1, 1)') == p('1,1') == (1, 1)"
+  - "import numpy; assert int(numpy.__version__.split('.')[0]) < 2, numpy.__version__"
+  - "import torch, skimage, huggingface_hub, PIL, fastapi, uvicorn, pydantic"
+  - "from tt_medsam.api import MedSAM; assert MedSAM.DEFAULT_REVISION == '674b6d7927359beb26a5aa51f76d580a9c35720a'"
+  - "from tt_medsam.api import MedSAM; from tt_medsam.weights import MEDSAM_VIT_B as w; assert (w.hf_mirror_repo, w.hf_mirror_revision) == (MedSAM.DEFAULT_REPO, MedSAM.DEFAULT_REVISION)"
+  - "from tt_medsam.tt.profiles import PROFILES; assert set(PROFILES) == {'fast', 'accurate'}"
+  - "from tt_medsam.api import DEFAULT_PROFILE; assert DEFAULT_PROFILE == 'fast'"
+  - "import ttnn; assert hasattr(ttnn, 'DispatchCoreConfig') and hasattr(ttnn, 'transformer')"
+
+card:
+  # The published README.md is generated from this block by `tt-model package` (render_model_card).
+  # Every number in performance and limitations is listed in packaging/CARD_SOURCES.md (not shipped).
+  attribution: >-
+    Derived from [Aniketg6/Fine-Tuned-MedSAM](https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM), a third-party
+    byte-identical copy of the official MedSAM ViT-B checkpoint `medsam_vit_b.pth` that the
+    [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM) authors distribute on Google Drive (file id
+    `1UAmWL88roYR7wKlnApw5Bcuzf2iQgk6_`, sha256 `34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74`),
+    by Jun Ma, Yuting He, Feifei Li, Lin Han, Chenyu You and Bo Wang, unmodified weights. Paper: Ma et al., "Segment
+    anything in medical images", Nature Communications 15, 654 (2024),
+    [arXiv:2304.12306](https://arxiv.org/abs/2304.12306). See the original repository for training and evaluation
+    details.
+  description: >-
+    MedSAM, the Segment Anything ViT-B model fine-tuned on about 1.57 million medical image-mask pairs (93.7M
+    parameters). A 12-block ViT-B image encoder (16 x 16 patches, windowed attention with decomposed relative
+    positions and four global blocks) turns a 1024 x 1024 image into a 64 x 64 x 256 embedding; a two-way transformer
+    mask decoder turns that embedding and one bounding box into a 256 x 256 mask logit map and a predicted IoU. One
+    8-bit grayscale or RGB image goes in (up to 3072 x 3072 pixels by default; CT already windowed), with one or more
+    boxes in image pixels. Out
+    comes one binary mask per box at the input size. Preprocessing is the per-slice path of the upstream
+    `pre_CT_MR.py`, which built MedSAM's training data (bicubic resize to 1024 and min-max scaling, with no uint8
+    re-quantization; the upstream `MedSAM_Inference.py` re-quantizes to uint8 first, so its input differs slightly);
+    postprocessing is `MedSAM_Inference.py`'s (sigmoid, bilinear upsampling and a 0.5
+    threshold). The encoder runs once per image and the decoder once per box; the box prompt encoder runs on the host
+    in fp32.
+  intended_use: >-
+    Research on box-prompted segmentation of medical images (CT, MR, X-ray, ultrasound and other 2D slices), for
+    example studying MedSAM's behaviour or running it in research pipelines on Tenstorrent hardware.
+  quickstart: |
+    Send the CT slice shipped in this repo with its spleen box to `/predict`, on the port the server reported:
+
+    ```bash
+    curl -sLO https://huggingface.co/1c99/medsam-p150/resolve/main/code/tt_medsam/samples/spleen_10_z026.png
+    printf '{"image": "%s", "boxes": [[77, 186, 140.5, 292.5]]}' "$(base64 < spleen_10_z026.png | tr -d '\n')" > req.json
+    curl -s localhost:20000/predict -H 'Content-Type: application/json' -d @req.json
+    ```
+
+    `code/tt_medsam/server/client.py` in this repo (standard library only) builds the same request from any PNG or
+    JPEG and writes the returned masks as images.
+  usage: |
+    `POST /predict` takes one image and its boxes as JSON and returns one mask per box. `GET /health` and `GET /info`
+    report the server, backend, precision profile and device; `GET /v1/models` is a stub, not a chat API.
+
+    | request field | meaning |
+    | --- | --- |
+    | `image` | base64 of an 8-bit PNG or JPEG file (other formats are refused with a 400), grayscale or RGB, at most `MEDSAM_MAX_PIXELS` pixels (default 3072 x 3072 = 9,437,184; host preprocessing needs about 500 bytes per pixel). CT slices must already be windowed to 8 bits (MedSAM's CT preprocessing uses the abdomen window, level 40 HU, width 400 HU, over the whole volume); 16-bit and floating-point images are refused with a 400, not rescaled |
+    | `boxes` | `[[x0, y0, x1, y1], ...]` in image pixels, with `0 <= x0 < x1 <= width` and `0 <= y0 < y1 <= height`; one mask per box, at most `MEDSAM_MAX_BOXES` boxes (default 16) |
+
+    Any other field is refused with a 422.
+
+    Response for the sample slice from the fp32 CPU reference (`cpu_fp32` backend); on ttsim the tt backend returns
+    iou_pred 0.4609 and a mask that differs by 18 (fast) / 3 (accurate) pixels (area 2575 / 2558):
+
+    ```json
+    {"height": 512, "width": 512,
+     "masks": [{"box_xyxy": [77.0, 186.0, 140.5, 292.5], "iou_pred": 0.4619, "area_px": 2557,
+                "mask_sha256": "7a44f2f9456f721bb8089ffee4feede778b6b9a32611e9cc72cc1f8b47360ea4",
+                "mask_rle": {"size": [512, 512], "order": "C", "counts": [99950, 3, 506, 9, "..."]}}],
+     "timing_ms": {"preprocess": "...", "encoder": "...", "decoder": "...", "decoder_per_box": "...",
+                   "postprocess": "...", "e2e": "...", "decode": "...", "lock_wait": "...", "model_call": "...",
+                   "total": "..."}}
+    ```
+
+    - `mask_rle` is the mask as run lengths in row-major order, alternating 0-runs and 1-runs and starting with a
+      0-run (which can be 0); the counts sum to `height * width`. `mask_sha256` is the sha256 of the mask as
+      `height * width` bytes of 0 and 1. `client.py` decodes it.
+    - `iou_pred` is the decoder's own IoU estimate (`multimask_output=False`, as `MedSAM_Inference.py` calls it). It
+      is not a calibrated confidence.
+    - `timing_ms` values are milliseconds; `decode`, `lock_wait` (time queued for the device), `model_call` and `total`
+      are measured by the server.
+    - Errors: 400 for an undecodable image or one that is not PNG or JPEG, an image that is not 8-bit, an image over
+      `MEDSAM_MAX_PIXELS`, a box outside the image or more than `MEDSAM_MAX_BOXES` boxes; 413 for a body over
+      `MEDSAM_MAX_BODY_MB`; 422 for a schema error; 503 while the model is starting; 500 for an inference failure (a
+      non-finite output names the field).
+    - A Python API with the same outputs (`tt_medsam.MedSAM`) is described in [`code/PYTHON.md`](code/PYTHON.md).
+
+    ### Example output
+
+    ![MedSAM spleen mask (red) for the green box prompt on the shipped CT slice, computed by the tt backend with the fast profile on the ttsim simulator](media/demo_tt_fast.png)
+
+    The shipped sample slice with its box prompt (green) and the mask this package's `tt` backend returned with the
+    `fast` profile on the ttsim simulator (red). `media/demo_cpu_fp32.png` is the fp32 CPU
+    render. Attributions: [`media/ATTRIBUTION.md`](media/ATTRIBUTION.md).
+  performance: |
+    Accuracy validation in progress: the p150a outputs are being compared against fp32 reference outputs, using pass criteria fixed before measurement. Results will be published in v0.2.
+
+    ### Speed on a p150
+
+    Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence in `packaging/evidence/p150/wavefive-r7-9700x/`; `docs/PERFORMANCE.md` has every row with its N, p90 and evidence file.
+
+    - Image encoder, device trace replay (p50, N=50): 112.4 ms (`fast`)
+    - Mask decoder per box, device trace replay (p50, N=50): 4.9 ms (`fast`)
+    - Python `model(image, [box])` call, one box (p50, N=20): 169.6 ms (`fast`)
+    - Served `POST /predict`, one box, client wall (p50, N=40): 170.9 ms (`fast`)
+  limitations: |
+    - Research use only. Not a medical device, not for diagnosis, and not for any clinical decision.
+    - Research use only. The weights are the MedSAM authors' checkpoint, which they permit for research use only.
+    - Box prompts only: no point or mask prompts, one mask per box. 2D images only; send a 3D volume slice by slice, already windowed to 8 bits.
+    - Batch 1, one image per request, one chip. Each request runs the image encoder again, even for the same image.
+    - Only CT was evaluated. Other modalities run the same code path untested.
+    - Speed for `accurate` was not measured.
+  licensing: |
+    - Weights: the MedSAM ViT-B checkpoint by bowang-lab, through [Aniketg6/Fine-Tuned-MedSAM](https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM) at commit `674b6d7927359beb26a5aa51f76d580a9c35720a`, which states Apache-2.0. The authors' Google Drive folder that distributes the official file says the models can only be used for research purposes. Downloaded at serve time and checked against the official sha256, not redistributed here.
+    - Upstream code: `code/tt_medsam/reference/segment_anything/` is vendored from [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM) at `d71e8a1` (Meta's Segment Anything modelling code), Apache-2.0; its licence is in that directory. The pre- and post-processing in `code/tt_medsam/host/` follows the same repository. The TTNN mask decoder follows the structure of `models/demos/vision/segmentation/sam2/tt/tt_mask_decoder.py` from [tenstorrent/tt-metal PR #50802](https://github.com/tenstorrent/tt-metal/pull/50802), which was closed without being merged (commit `eyonce/tt-metal@718b462c`); those files are Apache-2.0 (SPDX headers). That code is not part of tt-metal at `18b718f8`.
+    - Port and serving code (`code/`): Apache-2.0.
+    - tt-metal: v0.81.0-rc1 (`18b718f8cc9c9f15ecec754e28489d1dc915dd81`), Apache-2.0, unmodified.
+    - Samples: `code/tt_medsam/samples/` holds two axial CT slices and their spleen masks from the Medical Segmentation Decathlon Task09_Spleen (Memorial Sloan Kettering Cancer Center), CC-BY-SA 4.0, windowed to 8 bits; the `.reference.json` files are fp32 CPU outputs on them under the same licence. Details in `code/tt_medsam/samples/README.md`.
+    - Media: see [`media/ATTRIBUTION.md`](media/ATTRIBUTION.md).
+  related: |
+    - [1c99/rad-dino-p150](https://huggingface.co/1c99/rad-dino-p150): RAD-DINO chest X-ray image encoder on the p150.
+    - [1c99/totalsegmentator-p150](https://huggingface.co/1c99/totalsegmentator-p150): TotalSegmentator CT and MR segmentation on the p150.
+    - [1c99/medgemma-4b-p150](https://huggingface.co/1c99/medgemma-4b-p150): MedGemma 4B medical image-text model on the p150.
+    - [1c99/flexray-p150](https://huggingface.co/1c99/flexray-p150): FleXray anatomy segmentation in 2D X-ray radiographs on the p150.
+    - [1c99/h-optimus-0-p150](https://huggingface.co/1c99/h-optimus-0-p150): H-optimus-0 histology tile embeddings on the p150.
+  license:
+    id: apache-2.0
+  pipeline_tag: "image-segmentation"
+  base_model:
+    - "Aniketg6/Fine-Tuned-MedSAM"

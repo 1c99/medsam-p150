@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+*.pth
+*.pt
+*.bin
+*.nii.gz
+.vm-site/
+/logs/
+generated/
+
+# quickstart.py output
+examples/output/
+
+# q1103 queue state (claims, runner lock, driver log)
+jobs/state/

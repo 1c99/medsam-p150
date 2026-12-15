@@ -1,0 +1,54 @@
+[project]
+name = "tt-medsam"
+version = "0.1.0"
+description = "MedSAM (SAM ViT-B, box prompt) on Tenstorrent Blackhole p150 through TTNN, with an fp32 CPU reference backend"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = [
+    "torch>=2.5",
+    "numpy>=1.24.4",
+    "scikit-image>=0.22",
+    "pillow",
+    "huggingface_hub",
+]
+
+[project.optional-dependencies]
+server = ["fastapi", "uvicorn", "pydantic>=2"]
+test = ["pytest", "httpx"]
+eval = [
+    "scipy",
+    "SimpleITK",
+    "connected-components-3d",
+    "gdown",
+    "surface-distance @ git+https://github.com/google-deepmind/surface-distance.git@1f805cea446805e559badc80dd27f34175e4173d",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["code"]
+include = ["tt_medsam*"]
+
+[tool.setuptools.package-data]
+tt_medsam = ["samples/*.png", "samples/*.json", "samples/*.md", "tests/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["code/tt_medsam/tests"]
+markers = ["device: needs ttnn and a p150 or ttsim"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["packaging/evidence"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+# Single-letter names and assigned lambdas are kept in the numeric code; they read like the reference math.
+ignore = ["E731", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+# Device tests import ttnn-backed modules after pytest.importorskip; quickstarts parse arguments before heavy imports.
+"**/tests/*.py" = ["E402"]
+"examples/*.py" = ["E402"]
+"**/__init__.py" = ["F401"]

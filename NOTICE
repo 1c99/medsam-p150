@@ -1,0 +1,40 @@
+medsam-p150
+Copyright 2026 1c99
+
+The port and serving code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+It is unofficial and is not affiliated with or endorsed by Tenstorrent, the MedSAM authors (bowang-lab), Meta or
+Hugging Face.
+
+Research use only. Not a medical device. Not for diagnosis or treatment.
+
+Model weights (not included in this repository)
+  MedSAM ViT-B checkpoint medsam_vit_b.pth by Jun Ma, Yuting He, Feifei Li, Lin Han, Chenyu You and Bo Wang
+  (bowang-lab/MedSAM), sha256 34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74.
+  Official source: the authors' model checkpoint folder linked from the bowang-lab/MedSAM README
+  (https://drive.google.com/drive/folders/1ETWmi4AiniJeWOt6HAsYgTjYv_fkgzoN, file id 1UAmWL88roYR7wKlnApw5Bcuzf2iQgk6_,
+  375049145 bytes, the sha256 above; checked on 2026-12-14). The readme in that folder says: "Please note that the
+  models can only be used for research purpose."
+  Without a local copy (MEDSAM_WEIGHTS_DIR) the code falls back to the third-party byte-identical copy
+  Aniketg6/Fine-Tuned-MedSAM, commit 674b6d7927359beb26a5aa51f76d580a9c35720a
+  (https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM), which states Apache-2.0; the authors' terms still apply. The
+  code checks the official sha256 on every load. The weights are downloaded at run time and are not redistributed
+  here.
+
+Third-party code used or followed
+  code/tt_medsam/reference/segment_anything/: vendored from bowang-lab/MedSAM at d71e8a1 (Meta's Segment Anything
+  modelling code), Apache-2.0; its licence is in that directory.
+  code/tt_medsam/host/: pre- and post-processing follow bowang-lab/MedSAM (pre_CT_MR.py, MedSAM_Inference.py),
+  Apache-2.0.
+  The TTNN mask decoder follows the structure of models/demos/vision/segmentation/sam2/tt/tt_mask_decoder.py from
+  tenstorrent/tt-metal PR #50802 (commit eyonce/tt-metal@718b462c, not merged), Apache-2.0.
+  tt-metal / TTNN v0.81.0-rc1 (18b718f8cc9c9f15ecec754e28489d1dc915dd81), Tenstorrent, Apache-2.0, unmodified.
+
+Data
+  code/tt_medsam/samples/ holds two axial CT slices (spleen_10 z=26, spleen_33 z=55) and their spleen masks from the
+  Medical Segmentation Decathlon Task09_Spleen (data provider: Memorial Sloan Kettering Cancer Center; Antonelli et
+  al., "The Medical Segmentation Decathlon", Nature Communications 13, 4128, 2022; Simpson et al., arXiv:1902.09063),
+  CC-BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They were windowed to 8 bits; the .reference.json
+  files next to them are this package's fp32 CPU outputs on them. The renders in media/ are derivatives of the same
+  dataset. All of these files carry CC-BY-SA 4.0 (ShareAlike), not the Apache-2.0 code licence. Sources, changes and
+  checksums: code/tt_medsam/samples/README.md and media/ATTRIBUTION.md. The repository holds no patient data beyond
+  these public, de-identified dataset images.

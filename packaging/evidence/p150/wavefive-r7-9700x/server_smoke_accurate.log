@@ -1,0 +1,4 @@
+# p150a, WAVEFIVE test PC, tt-metal v0.81.0-rc1 (18b718f8), code at f2baa14 (0 dirty files), 2026-12-10T20:33:28+09:00, loadavg 0.33 1.04 3.45
+# flock ~/.p150.lock bash ~/val/medsam/serve_smoke.sh accurate 20132
+PASS backend=tt profile=accurate mask_dice_vs_fp32=0.99980 pixels_flipped=1 iou_pred=0.4629 boxes=3 limits={'too_many_boxes': 400, 'too_many_pixels': 400, 'body_over_limit': 413}
+exit 0
