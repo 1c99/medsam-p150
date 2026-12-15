@@ -1,0 +1,1104 @@
+{
+ "dataset": "MSD Task09_Spleen (CC-BY-SA 4.0), imagesTr/labelsTr",
+ "source": "https://msd-for-monai.s3-us-west-2.amazonaws.com/Task09_Spleen.tar",
+ "seed": 20261021,
+ "label_sha256": {
+  "spleen_10": "d371db0dc59819e614732a563b6ede1cc0d2b7bd23ba7ae03cf138d08e63d693",
+  "spleen_12": "8344dd9e5d41714c501ff581b474a884abebf8ce272eacbcd5b790807fd4dc39",
+  "spleen_13": "33d5d0d82b4fc41d3b60641a219e7a4bd381b196f5fd46bd5e5b4d6c198ff2bf",
+  "spleen_14": "490ffb903db819533ae90264b5d4b9245b451421b0bc3d74da752d0b2a8575e1",
+  "spleen_16": "bba8c6f581d1496aa2f4106f367f013e35c61a0dc4252b4523319b48edb1833d",
+  "spleen_17": "74aa8723e719d165f24a3e45357389010ef1eed4dd4c6ecda5d0a81eae0bc047",
+  "spleen_18": "38166f293fcc45c5521423929d2006f95946ae767856fa57d84ab87e9db49adf",
+  "spleen_19": "24f987600b28ee2aafa82f295d00aad0d4589b6db55667749d3d0dec64828c06",
+  "spleen_2": "5373b5f00f9ac687938e6bea82ce25b136f3e96244bea932b77ce094fb73599b",
+  "spleen_20": "9406121c0146070da6a3c270b78b097ebb20d8c74657ac48e79b36cb163071e8",
+  "spleen_21": "ac55ce97ed60ca82ae4105d1962cfbda7d17f57652436f6bbc6ea00839f1c7ef",
+  "spleen_22": "6400cedfa2e5baf1e9edef22de0a6c6a46b1326eaf9f36da0af5eb6d4faf6c85",
+  "spleen_24": "486f67910f1e393bbe4dadceb6921fb922c872704315fb3177843907f857dfd9",
+  "spleen_25": "cb38be2bc0503ee77b7325ff7f70434dfd21e492e2758753c1961b5c91f715c5",
+  "spleen_26": "c852d6a790ed4e68ed71c3153120963794d435f089dd9dd9e00b780eaa1962dc",
+  "spleen_27": "93c629a335bbc93c6dc054468375162d2a45097d43d052ff61a2c5d468a75f8a",
+  "spleen_28": "428f1e12a79a05e242d1d367315f5c0ce11d6054cc892f8a274fb23710268c4b",
+  "spleen_29": "b2d501eb3b47ea79ce484b65f4c7bfd4fe8d28bc8824f6b6124f708ccabd1792",
+  "spleen_3": "042169d40c385945f3296779f7dd612b1e7b77945dae2715544963bd414329ea",
+  "spleen_31": "3d0d03ecc9f90e0364d42e5165d05b8408571eae63be624e5769c882b5d2c2f1",
+  "spleen_32": "6233211e0d5ab77a03052c517dca94eb2165f8db9ff04467e4002516c8b71a09",
+  "spleen_33": "62f7d43de84a2064ff250a3b4796f823dd9619766d7fcba8c5e83e360d5154ed",
+  "spleen_38": "d2b47887fd31a07b5dd9a23a61b2fef0efd5c19a3f44b26a832511d32313be23",
+  "spleen_40": "6fc53f1008b1d906acb2effd438d09b9fe9612df4c590c5a6e090e67b636c8ee",
+  "spleen_41": "025dd2b3845bda9c0251e34abbabefe03a538de548abcdc6eafb739a76a5c0aa",
+  "spleen_44": "b6479cbf3e8aa9c7ddcc29e65c8bc7301c8e1bd642bae4441e1aa6fbdb48e879",
+  "spleen_45": "b81a02f03a217c4c94b51518439047f6379803aed56add87475e7a43b6e2bcf1",
+  "spleen_46": "eaeeb890732d1f1e8f8e3d717bd188bf4fe97f85c13fb3484194fdb349c21f2d",
+  "spleen_47": "8a5b79c247b9f9ee135c0ceac6353163b8d774eca60e91fe8aec27d58a181fc6",
+  "spleen_49": "50c99cafa6baa2f6d7b8be67db3293194f8ae0a55c69fd323e63e8f93012582e",
+  "spleen_52": "e5c7f3911780a1fb908d279bf279d58dcb70176f7dd82134144fa54d693bdb6d",
+  "spleen_53": "63441a86a8fcf7548c6be8b8009d340912bf22fdc75d5390eb9e9c76acb97b8c",
+  "spleen_56": "5df8d757e4ca841dbe0dbf37264cf4a4cc9a3fcc3f1a8889da266ea0c03ee156",
+  "spleen_59": "1f59345e846facb67d988bf36a95c958d394d25dc3110c3edeb8c87e4d974916",
+  "spleen_6": "1ff245258814cbecec271012fcd688262757819e00cc3cccb242fee7700f9af1",
+  "spleen_60": "610e1b04b2cbb516796510764a21178cdf9a2ff82b5ffc220e58c1aabee7ac2a",
+  "spleen_61": "54925174b49c80bcee939ebce967b48dfe75814f05212020046bdf6cfd2626d6",
+  "spleen_62": "0d633d8b1b330a56df1ee7770def7b112e990d031d8fe63b525cd0bdf14e3b09",
+  "spleen_63": "d9f3d1556d24975dbe956b2aa6edeccda661d348be9e5acb9f46cd04666fa98e",
+  "spleen_8": "c9ffc9b44b37d02d9280e41a46e208d3e532c555c5eb5a5c28c442c4c94ddb44",
+  "spleen_9": "174b30838d08b73358ed9820bb1595032d823c8de113e85755265f4cb9e26c0d"
+ },
+ "rule": "heldout is never used to choose device precision; report it once precision is frozen",
+ "gate": {
+  "cases": [
+   "spleen_10",
+   "spleen_14",
+   "spleen_17",
+   "spleen_18",
+   "spleen_2",
+   "spleen_21",
+   "spleen_27",
+   "spleen_32",
+   "spleen_33",
+   "spleen_38",
+   "spleen_40",
+   "spleen_41",
+   "spleen_45",
+   "spleen_46",
+   "spleen_47",
+   "spleen_49",
+   "spleen_53",
+   "spleen_59",
+   "spleen_61",
+   "spleen_8"
+  ],
+  "pool_size": 447,
+  "samples": [
+   {
+    "id": "spleen_10_z026",
+    "case": "spleen_10",
+    "z": 26
+   },
+   {
+    "id": "spleen_10_z027",
+    "case": "spleen_10",
+    "z": 27
+   },
+   {
+    "id": "spleen_10_z029",
+    "case": "spleen_10",
+    "z": 29
+   },
+   {
+    "id": "spleen_10_z032",
+    "case": "spleen_10",
+    "z": 32
+   },
+   {
+    "id": "spleen_10_z035",
+    "case": "spleen_10",
+    "z": 35
+   },
+   {
+    "id": "spleen_10_z037",
+    "case": "spleen_10",
+    "z": 37
+   },
+   {
+    "id": "spleen_10_z038",
+    "case": "spleen_10",
+    "z": 38
+   },
+   {
+    "id": "spleen_14_z024",
+    "case": "spleen_14",
+    "z": 24
+   },
+   {
+    "id": "spleen_14_z025",
+    "case": "spleen_14",
+    "z": 25
+   },
+   {
+    "id": "spleen_14_z032",
+    "case": "spleen_14",
+    "z": 32
+   },
+   {
+    "id": "spleen_14_z041",
+    "case": "spleen_14",
+    "z": 41
+   },
+   {
+    "id": "spleen_17_z062",
+    "case": "spleen_17",
+    "z": 62
+   },
+   {
+    "id": "spleen_17_z063",
+    "case": "spleen_17",
+    "z": 63
+   },
+   {
+    "id": "spleen_17_z065",
+    "case": "spleen_17",
+    "z": 65
+   },
+   {
+    "id": "spleen_17_z067",
+    "case": "spleen_17",
+    "z": 67
+   },
+   {
+    "id": "spleen_17_z075",
+    "case": "spleen_17",
+    "z": 75
+   },
+   {
+    "id": "spleen_17_z077",
+    "case": "spleen_17",
+    "z": 77
+   },
+   {
+    "id": "spleen_17_z078",
+    "case": "spleen_17",
+    "z": 78
+   },
+   {
+    "id": "spleen_18_z075",
+    "case": "spleen_18",
+    "z": 75
+   },
+   {
+    "id": "spleen_18_z082",
+    "case": "spleen_18",
+    "z": 82
+   },
+   {
+    "id": "spleen_18_z084",
+    "case": "spleen_18",
+    "z": 84
+   },
+   {
+    "id": "spleen_18_z085",
+    "case": "spleen_18",
+    "z": 85
+   },
+   {
+    "id": "spleen_18_z087",
+    "case": "spleen_18",
+    "z": 87
+   },
+   {
+    "id": "spleen_18_z089",
+    "case": "spleen_18",
+    "z": 89
+   },
+   {
+    "id": "spleen_18_z098",
+    "case": "spleen_18",
+    "z": 98
+   },
+   {
+    "id": "spleen_18_z099",
+    "case": "spleen_18",
+    "z": 99
+   },
+   {
+    "id": "spleen_18_z107",
+    "case": "spleen_18",
+    "z": 107
+   },
+   {
+    "id": "spleen_18_z109",
+    "case": "spleen_18",
+    "z": 109
+   },
+   {
+    "id": "spleen_18_z110",
+    "case": "spleen_18",
+    "z": 110
+   },
+   {
+    "id": "spleen_18_z125",
+    "case": "spleen_18",
+    "z": 125
+   },
+   {
+    "id": "spleen_2_z076",
+    "case": "spleen_2",
+    "z": 76
+   },
+   {
+    "id": "spleen_2_z079",
+    "case": "spleen_2",
+    "z": 79
+   },
+   {
+    "id": "spleen_2_z081",
+    "case": "spleen_2",
+    "z": 81
+   },
+   {
+    "id": "spleen_2_z086",
+    "case": "spleen_2",
+    "z": 86
+   },
+   {
+    "id": "spleen_21_z039",
+    "case": "spleen_21",
+    "z": 39
+   },
+   {
+    "id": "spleen_21_z042",
+    "case": "spleen_21",
+    "z": 42
+   },
+   {
+    "id": "spleen_21_z048",
+    "case": "spleen_21",
+    "z": 48
+   },
+   {
+    "id": "spleen_21_z054",
+    "case": "spleen_21",
+    "z": 54
+   },
+   {
+    "id": "spleen_21_z058",
+    "case": "spleen_21",
+    "z": 58
+   },
+   {
+    "id": "spleen_21_z069",
+    "case": "spleen_21",
+    "z": 69
+   },
+   {
+    "id": "spleen_27_z086",
+    "case": "spleen_27",
+    "z": 86
+   },
+   {
+    "id": "spleen_27_z093",
+    "case": "spleen_27",
+    "z": 93
+   },
+   {
+    "id": "spleen_27_z098",
+    "case": "spleen_27",
+    "z": 98
+   },
+   {
+    "id": "spleen_27_z099",
+    "case": "spleen_27",
+    "z": 99
+   },
+   {
+    "id": "spleen_32_z084",
+    "case": "spleen_32",
+    "z": 84
+   },
+   {
+    "id": "spleen_32_z085",
+    "case": "spleen_32",
+    "z": 85
+   },
+   {
+    "id": "spleen_32_z089",
+    "case": "spleen_32",
+    "z": 89
+   },
+   {
+    "id": "spleen_32_z090",
+    "case": "spleen_32",
+    "z": 90
+   },
+   {
+    "id": "spleen_33_z050",
+    "case": "spleen_33",
+    "z": 50
+   },
+   {
+    "id": "spleen_33_z052",
+    "case": "spleen_33",
+    "z": 52
+   },
+   {
+    "id": "spleen_33_z055",
+    "case": "spleen_33",
+    "z": 55
+   },
+   {
+    "id": "spleen_33_z056",
+    "case": "spleen_33",
+    "z": 56
+   },
+   {
+    "id": "spleen_33_z060",
+    "case": "spleen_33",
+    "z": 60
+   },
+   {
+    "id": "spleen_33_z061",
+    "case": "spleen_33",
+    "z": 61
+   },
+   {
+    "id": "spleen_38_z078",
+    "case": "spleen_38",
+    "z": 78
+   },
+   {
+    "id": "spleen_38_z079",
+    "case": "spleen_38",
+    "z": 79
+   },
+   {
+    "id": "spleen_38_z082",
+    "case": "spleen_38",
+    "z": 82
+   },
+   {
+    "id": "spleen_40_z059",
+    "case": "spleen_40",
+    "z": 59
+   },
+   {
+    "id": "spleen_40_z064",
+    "case": "spleen_40",
+    "z": 64
+   },
+   {
+    "id": "spleen_40_z068",
+    "case": "spleen_40",
+    "z": 68
+   },
+   {
+    "id": "spleen_41_z062",
+    "case": "spleen_41",
+    "z": 62
+   },
+   {
+    "id": "spleen_41_z066",
+    "case": "spleen_41",
+    "z": 66
+   },
+   {
+    "id": "spleen_41_z070",
+    "case": "spleen_41",
+    "z": 70
+   },
+   {
+    "id": "spleen_45_z076",
+    "case": "spleen_45",
+    "z": 76
+   },
+   {
+    "id": "spleen_45_z080",
+    "case": "spleen_45",
+    "z": 80
+   },
+   {
+    "id": "spleen_45_z081",
+    "case": "spleen_45",
+    "z": 81
+   },
+   {
+    "id": "spleen_45_z092",
+    "case": "spleen_45",
+    "z": 92
+   },
+   {
+    "id": "spleen_46_z072",
+    "case": "spleen_46",
+    "z": 72
+   },
+   {
+    "id": "spleen_46_z077",
+    "case": "spleen_46",
+    "z": 77
+   },
+   {
+    "id": "spleen_46_z084",
+    "case": "spleen_46",
+    "z": 84
+   },
+   {
+    "id": "spleen_47_z065",
+    "case": "spleen_47",
+    "z": 65
+   },
+   {
+    "id": "spleen_47_z067",
+    "case": "spleen_47",
+    "z": 67
+   },
+   {
+    "id": "spleen_47_z068",
+    "case": "spleen_47",
+    "z": 68
+   },
+   {
+    "id": "spleen_47_z072",
+    "case": "spleen_47",
+    "z": 72
+   },
+   {
+    "id": "spleen_47_z076",
+    "case": "spleen_47",
+    "z": 76
+   },
+   {
+    "id": "spleen_49_z021",
+    "case": "spleen_49",
+    "z": 21
+   },
+   {
+    "id": "spleen_49_z023",
+    "case": "spleen_49",
+    "z": 23
+   },
+   {
+    "id": "spleen_49_z035",
+    "case": "spleen_49",
+    "z": 35
+   },
+   {
+    "id": "spleen_49_z036",
+    "case": "spleen_49",
+    "z": 36
+   },
+   {
+    "id": "spleen_49_z039",
+    "case": "spleen_49",
+    "z": 39
+   },
+   {
+    "id": "spleen_49_z040",
+    "case": "spleen_49",
+    "z": 40
+   },
+   {
+    "id": "spleen_49_z041",
+    "case": "spleen_49",
+    "z": 41
+   },
+   {
+    "id": "spleen_49_z043",
+    "case": "spleen_49",
+    "z": 43
+   },
+   {
+    "id": "spleen_53_z126",
+    "case": "spleen_53",
+    "z": 126
+   },
+   {
+    "id": "spleen_53_z131",
+    "case": "spleen_53",
+    "z": 131
+   },
+   {
+    "id": "spleen_59_z023",
+    "case": "spleen_59",
+    "z": 23
+   },
+   {
+    "id": "spleen_59_z026",
+    "case": "spleen_59",
+    "z": 26
+   },
+   {
+    "id": "spleen_59_z029",
+    "case": "spleen_59",
+    "z": 29
+   },
+   {
+    "id": "spleen_59_z032",
+    "case": "spleen_59",
+    "z": 32
+   },
+   {
+    "id": "spleen_59_z033",
+    "case": "spleen_59",
+    "z": 33
+   },
+   {
+    "id": "spleen_59_z035",
+    "case": "spleen_59",
+    "z": 35
+   },
+   {
+    "id": "spleen_59_z037",
+    "case": "spleen_59",
+    "z": 37
+   },
+   {
+    "id": "spleen_61_z061",
+    "case": "spleen_61",
+    "z": 61
+   },
+   {
+    "id": "spleen_61_z063",
+    "case": "spleen_61",
+    "z": 63
+   },
+   {
+    "id": "spleen_61_z067",
+    "case": "spleen_61",
+    "z": 67
+   },
+   {
+    "id": "spleen_8_z008",
+    "case": "spleen_8",
+    "z": 8
+   },
+   {
+    "id": "spleen_8_z016",
+    "case": "spleen_8",
+    "z": 16
+   },
+   {
+    "id": "spleen_8_z017",
+    "case": "spleen_8",
+    "z": 17
+   },
+   {
+    "id": "spleen_8_z023",
+    "case": "spleen_8",
+    "z": 23
+   },
+   {
+    "id": "spleen_8_z026",
+    "case": "spleen_8",
+    "z": 26
+   }
+  ]
+ },
+ "heldout": {
+  "cases": [
+   "spleen_12",
+   "spleen_13",
+   "spleen_16",
+   "spleen_19",
+   "spleen_20",
+   "spleen_22",
+   "spleen_24",
+   "spleen_25",
+   "spleen_26",
+   "spleen_28",
+   "spleen_29",
+   "spleen_3",
+   "spleen_31",
+   "spleen_44",
+   "spleen_52",
+   "spleen_56",
+   "spleen_6",
+   "spleen_60",
+   "spleen_62",
+   "spleen_63",
+   "spleen_9"
+  ],
+  "pool_size": 596,
+  "samples": [
+   {
+    "id": "spleen_12_z064",
+    "case": "spleen_12",
+    "z": 64
+   },
+   {
+    "id": "spleen_12_z065",
+    "case": "spleen_12",
+    "z": 65
+   },
+   {
+    "id": "spleen_12_z074",
+    "case": "spleen_12",
+    "z": 74
+   },
+   {
+    "id": "spleen_12_z075",
+    "case": "spleen_12",
+    "z": 75
+   },
+   {
+    "id": "spleen_12_z081",
+    "case": "spleen_12",
+    "z": 81
+   },
+   {
+    "id": "spleen_12_z099",
+    "case": "spleen_12",
+    "z": 99
+   },
+   {
+    "id": "spleen_12_z100",
+    "case": "spleen_12",
+    "z": 100
+   },
+   {
+    "id": "spleen_12_z102",
+    "case": "spleen_12",
+    "z": 102
+   },
+   {
+    "id": "spleen_12_z104",
+    "case": "spleen_12",
+    "z": 104
+   },
+   {
+    "id": "spleen_12_z106",
+    "case": "spleen_12",
+    "z": 106
+   },
+   {
+    "id": "spleen_12_z107",
+    "case": "spleen_12",
+    "z": 107
+   },
+   {
+    "id": "spleen_12_z113",
+    "case": "spleen_12",
+    "z": 113
+   },
+   {
+    "id": "spleen_12_z118",
+    "case": "spleen_12",
+    "z": 118
+   },
+   {
+    "id": "spleen_12_z121",
+    "case": "spleen_12",
+    "z": 121
+   },
+   {
+    "id": "spleen_12_z123",
+    "case": "spleen_12",
+    "z": 123
+   },
+   {
+    "id": "spleen_12_z131",
+    "case": "spleen_12",
+    "z": 131
+   },
+   {
+    "id": "spleen_12_z132",
+    "case": "spleen_12",
+    "z": 132
+   },
+   {
+    "id": "spleen_12_z135",
+    "case": "spleen_12",
+    "z": 135
+   },
+   {
+    "id": "spleen_13_z028",
+    "case": "spleen_13",
+    "z": 28
+   },
+   {
+    "id": "spleen_13_z032",
+    "case": "spleen_13",
+    "z": 32
+   },
+   {
+    "id": "spleen_13_z036",
+    "case": "spleen_13",
+    "z": 36
+   },
+   {
+    "id": "spleen_13_z038",
+    "case": "spleen_13",
+    "z": 38
+   },
+   {
+    "id": "spleen_13_z042",
+    "case": "spleen_13",
+    "z": 42
+   },
+   {
+    "id": "spleen_13_z044",
+    "case": "spleen_13",
+    "z": 44
+   },
+   {
+    "id": "spleen_13_z047",
+    "case": "spleen_13",
+    "z": 47
+   },
+   {
+    "id": "spleen_13_z048",
+    "case": "spleen_13",
+    "z": 48
+   },
+   {
+    "id": "spleen_13_z050",
+    "case": "spleen_13",
+    "z": 50
+   },
+   {
+    "id": "spleen_13_z061",
+    "case": "spleen_13",
+    "z": 61
+   },
+   {
+    "id": "spleen_16_z043",
+    "case": "spleen_16",
+    "z": 43
+   },
+   {
+    "id": "spleen_19_z019",
+    "case": "spleen_19",
+    "z": 19
+   },
+   {
+    "id": "spleen_19_z029",
+    "case": "spleen_19",
+    "z": 29
+   },
+   {
+    "id": "spleen_20_z071",
+    "case": "spleen_20",
+    "z": 71
+   },
+   {
+    "id": "spleen_20_z077",
+    "case": "spleen_20",
+    "z": 77
+   },
+   {
+    "id": "spleen_20_z080",
+    "case": "spleen_20",
+    "z": 80
+   },
+   {
+    "id": "spleen_20_z097",
+    "case": "spleen_20",
+    "z": 97
+   },
+   {
+    "id": "spleen_20_z099",
+    "case": "spleen_20",
+    "z": 99
+   },
+   {
+    "id": "spleen_20_z101",
+    "case": "spleen_20",
+    "z": 101
+   },
+   {
+    "id": "spleen_20_z108",
+    "case": "spleen_20",
+    "z": 108
+   },
+   {
+    "id": "spleen_20_z109",
+    "case": "spleen_20",
+    "z": 109
+   },
+   {
+    "id": "spleen_20_z114",
+    "case": "spleen_20",
+    "z": 114
+   },
+   {
+    "id": "spleen_20_z115",
+    "case": "spleen_20",
+    "z": 115
+   },
+   {
+    "id": "spleen_20_z117",
+    "case": "spleen_20",
+    "z": 117
+   },
+   {
+    "id": "spleen_20_z119",
+    "case": "spleen_20",
+    "z": 119
+   },
+   {
+    "id": "spleen_20_z122",
+    "case": "spleen_20",
+    "z": 122
+   },
+   {
+    "id": "spleen_20_z131",
+    "case": "spleen_20",
+    "z": 131
+   },
+   {
+    "id": "spleen_20_z138",
+    "case": "spleen_20",
+    "z": 138
+   },
+   {
+    "id": "spleen_22_z065",
+    "case": "spleen_22",
+    "z": 65
+   },
+   {
+    "id": "spleen_22_z070",
+    "case": "spleen_22",
+    "z": 70
+   },
+   {
+    "id": "spleen_22_z086",
+    "case": "spleen_22",
+    "z": 86
+   },
+   {
+    "id": "spleen_22_z088",
+    "case": "spleen_22",
+    "z": 88
+   },
+   {
+    "id": "spleen_22_z095",
+    "case": "spleen_22",
+    "z": 95
+   },
+   {
+    "id": "spleen_22_z098",
+    "case": "spleen_22",
+    "z": 98
+   },
+   {
+    "id": "spleen_22_z115",
+    "case": "spleen_22",
+    "z": 115
+   },
+   {
+    "id": "spleen_24_z076",
+    "case": "spleen_24",
+    "z": 76
+   },
+   {
+    "id": "spleen_25_z047",
+    "case": "spleen_25",
+    "z": 47
+   },
+   {
+    "id": "spleen_25_z062",
+    "case": "spleen_25",
+    "z": 62
+   },
+   {
+    "id": "spleen_25_z064",
+    "case": "spleen_25",
+    "z": 64
+   },
+   {
+    "id": "spleen_26_z009",
+    "case": "spleen_26",
+    "z": 9
+   },
+   {
+    "id": "spleen_26_z010",
+    "case": "spleen_26",
+    "z": 10
+   },
+   {
+    "id": "spleen_28_z024",
+    "case": "spleen_28",
+    "z": 24
+   },
+   {
+    "id": "spleen_28_z030",
+    "case": "spleen_28",
+    "z": 30
+   },
+   {
+    "id": "spleen_29_z072",
+    "case": "spleen_29",
+    "z": 72
+   },
+   {
+    "id": "spleen_29_z082",
+    "case": "spleen_29",
+    "z": 82
+   },
+   {
+    "id": "spleen_3_z021",
+    "case": "spleen_3",
+    "z": 21
+   },
+   {
+    "id": "spleen_3_z024",
+    "case": "spleen_3",
+    "z": 24
+   },
+   {
+    "id": "spleen_3_z029",
+    "case": "spleen_3",
+    "z": 29
+   },
+   {
+    "id": "spleen_3_z031",
+    "case": "spleen_3",
+    "z": 31
+   },
+   {
+    "id": "spleen_31_z029",
+    "case": "spleen_31",
+    "z": 29
+   },
+   {
+    "id": "spleen_31_z031",
+    "case": "spleen_31",
+    "z": 31
+   },
+   {
+    "id": "spleen_31_z040",
+    "case": "spleen_31",
+    "z": 40
+   },
+   {
+    "id": "spleen_31_z044",
+    "case": "spleen_31",
+    "z": 44
+   },
+   {
+    "id": "spleen_31_z045",
+    "case": "spleen_31",
+    "z": 45
+   },
+   {
+    "id": "spleen_31_z048",
+    "case": "spleen_31",
+    "z": 48
+   },
+   {
+    "id": "spleen_44_z067",
+    "case": "spleen_44",
+    "z": 67
+   },
+   {
+    "id": "spleen_52_z080",
+    "case": "spleen_52",
+    "z": 80
+   },
+   {
+    "id": "spleen_52_z086",
+    "case": "spleen_52",
+    "z": 86
+   },
+   {
+    "id": "spleen_52_z095",
+    "case": "spleen_52",
+    "z": 95
+   },
+   {
+    "id": "spleen_56_z018",
+    "case": "spleen_56",
+    "z": 18
+   },
+   {
+    "id": "spleen_56_z023",
+    "case": "spleen_56",
+    "z": 23
+   },
+   {
+    "id": "spleen_6_z067",
+    "case": "spleen_6",
+    "z": 67
+   },
+   {
+    "id": "spleen_6_z079",
+    "case": "spleen_6",
+    "z": 79
+   },
+   {
+    "id": "spleen_6_z090",
+    "case": "spleen_6",
+    "z": 90
+   },
+   {
+    "id": "spleen_6_z091",
+    "case": "spleen_6",
+    "z": 91
+   },
+   {
+    "id": "spleen_6_z095",
+    "case": "spleen_6",
+    "z": 95
+   },
+   {
+    "id": "spleen_6_z098",
+    "case": "spleen_6",
+    "z": 98
+   },
+   {
+    "id": "spleen_6_z105",
+    "case": "spleen_6",
+    "z": 105
+   },
+   {
+    "id": "spleen_6_z110",
+    "case": "spleen_6",
+    "z": 110
+   },
+   {
+    "id": "spleen_6_z113",
+    "case": "spleen_6",
+    "z": 113
+   },
+   {
+    "id": "spleen_6_z114",
+    "case": "spleen_6",
+    "z": 114
+   },
+   {
+    "id": "spleen_6_z116",
+    "case": "spleen_6",
+    "z": 116
+   },
+   {
+    "id": "spleen_62_z059",
+    "case": "spleen_62",
+    "z": 59
+   },
+   {
+    "id": "spleen_62_z065",
+    "case": "spleen_62",
+    "z": 65
+   },
+   {
+    "id": "spleen_62_z073",
+    "case": "spleen_62",
+    "z": 73
+   },
+   {
+    "id": "spleen_62_z075",
+    "case": "spleen_62",
+    "z": 75
+   },
+   {
+    "id": "spleen_63_z027",
+    "case": "spleen_63",
+    "z": 27
+   },
+   {
+    "id": "spleen_63_z043",
+    "case": "spleen_63",
+    "z": 43
+   },
+   {
+    "id": "spleen_9_z013",
+    "case": "spleen_9",
+    "z": 13
+   },
+   {
+    "id": "spleen_9_z019",
+    "case": "spleen_9",
+    "z": 19
+   },
+   {
+    "id": "spleen_9_z021",
+    "case": "spleen_9",
+    "z": 21
+   },
+   {
+    "id": "spleen_9_z032",
+    "case": "spleen_9",
+    "z": 32
+   }
+  ]
+ }
+}

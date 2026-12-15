@@ -1,0 +1,16 @@
+# p150a, WAVEFIVE test PC, tt-metal v0.81.0-rc1 (18b718f8), code at f2baa14 (0 dirty files), 2026-12-10T20:34:33+09:00, loadavg 1.12 1.19 3.34
+# flock ~/.p150.lock python code/scripts/host_breakdown.py --profile fast --iters 10 --out ~/ports/medsam-p150/packaging/evidence/p150/wavefive-r7-9700x/p150_fast_breakdown.jsonl
+decode           1.540 ms
+resize          40.662 ms
+minmax           1.713 ms
+host_tensor      5.124 ms
+upload           1.656 ms
+encoder        112.476 ms
+prompt           0.654 ms
+decoder          5.209 ms
+readback         1.098 ms
+postprocess      0.213 ms
+json             0.601 ms
+api_call       169.243 ms
+program cache entries 110 -> 110
+exit 0
