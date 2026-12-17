@@ -1,0 +1,172 @@
+{
+ "schema": "tt-med/reference-manifest/v2",
+ "port": "medsam-p150",
+ "port_commit": "264ce82f2acc848190311748bb5596e62f43628c",
+ "host": {
+  "label": "wavefive-r7-9700x",
+  "cpu": "AMD Ryzen 7 9700X 8-Core Processor",
+  "os": "Linux 7.0.0-44-generic",
+  "python": "3.12.12",
+  "torch": "2.11.0+cpu",
+  "numpy": "1.26.4",
+  "aten_cpu_capability": "AVX2",
+  "torch_threads": 8,
+  "interop_threads": 16,
+  "mkl": true,
+  "mkldnn": true,
+  "env": {
+   "ATEN_CPU_CAPABILITY": "avx2",
+   "MKL_CBWR": "AVX2,STRICT",
+   "ONEDNN_MAX_CPU_ISA": "AVX2",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8"
+  },
+  "deviations": []
+ },
+ "entries": [
+  {
+   "role": "fp32",
+   "sample": "all",
+   "split": "sample",
+   "status": "ok",
+   "path": "eval/cache/v2/sample.fp32.safetensors",
+   "sha256": "aa19aa57ffe287b483325c5199b20b2a0e345d6d05a8f0a402bd6b2b2d361553",
+   "bytes": 2621672,
+   "tensor_sha256": "a094e5e0139548ce3911df1d4abd72fa767e4572860b1aaa0c79f95660a6c7c9"
+  },
+  {
+   "role": "fp32",
+   "sample": "all",
+   "split": "gate",
+   "status": "ok",
+   "path": "eval/cache/v2/gate.fp32.safetensors",
+   "sha256": "0cc0baf70a955dcbdff7a91c54cfbd95bf61721ed7049de32b362cbd2b393cf0",
+   "bytes": 2621896,
+   "tensor_sha256": "7a70efbc6cd256127e0706193fa362999b740f12b6d407142ca9f5c163685ede"
+  },
+  {
+   "role": "fp32",
+   "sample": "all",
+   "split": "heldout",
+   "status": "ok",
+   "path": "eval/cache/v2/heldout.fp32.safetensors",
+   "sha256": "4f9634df1355069ad35e971c761d3cb9e6807a05a7e8f6e82bc0080dd1583b60",
+   "bytes": 2621896,
+   "tensor_sha256": "45df3e5e0d0068fde2f23681ef475d9c3f7df72be1cacdca3776491bf95e71ad"
+  },
+  {
+   "role": "bf16",
+   "sample": "all",
+   "split": "sample",
+   "status": "ok",
+   "path": "eval/cache/v2/sample.bf16.safetensors",
+   "sha256": "ae5bb875f8025cf43ba99a030cc4dc6b8bb153b24a0580a60e863de402adf09f",
+   "bytes": 2621672,
+   "tensor_sha256": "5c353bd802b6805a99ffda85f112208881147af4f5dfb2cdbb4dd87f7768f31f"
+  },
+  {
+   "role": "bf16",
+   "sample": "all",
+   "split": "gate",
+   "status": "ok",
+   "path": "eval/cache/v2/gate.bf16.safetensors",
+   "sha256": "b9cf2c72b425134b1aaaaac0978f68e6d4148169894a268b5f6fba78bbff13b8",
+   "bytes": 2621896,
+   "tensor_sha256": "8fe71d1b76b8aa3c2c7ebaf227ce4a432efc8c1534941169a7824509a8902f33"
+  },
+  {
+   "role": "bf16",
+   "sample": "all",
+   "split": "heldout",
+   "status": "ok",
+   "path": "eval/cache/v2/heldout.bf16.safetensors",
+   "sha256": "5463aaa1bcd67b209971f69d63beeedbecc56422beeb87a1c5c08fd50905c2a6",
+   "bytes": 2621896,
+   "tensor_sha256": "6a611f5a124deae1c4821e8d0fbfd333a3b619986b938d8f6d22b0ac9f85fb03"
+  }
+ ],
+ "inputs": {
+  "sample": {
+   "n": 1,
+   "items": [
+    {
+     "id": "spleen_10_z026",
+     "boxes_xyxy": [
+      [
+       77.0,
+       186.0,
+       140.5,
+       292.5
+      ],
+      [
+       61.0,
+       170.0,
+       156.5,
+       308.5
+      ]
+     ],
+     "image_sha256": "6ff2d204cea98da5f4ea895a954cd1b1c33da14c94628a6506249836fc8a2b52"
+    }
+   ]
+  },
+  "gate": {
+   "n": 2,
+   "items": [
+    {
+     "id": "spleen_10_z026",
+     "boxes_xyxy": [
+      [
+       77.0,
+       186.0,
+       140.5,
+       292.5
+      ]
+     ],
+     "image_sha256": "6ff2d204cea98da5f4ea895a954cd1b1c33da14c94628a6506249836fc8a2b52"
+    },
+    {
+     "id": "spleen_10_z027",
+     "boxes_xyxy": [
+      [
+       79.0,
+       181.0,
+       174.5,
+       299.5
+      ]
+     ],
+     "image_sha256": "4fd928b60543d44ef98b2b1c032fb752b8a4af7f7a4476980edfdf0ecad91fda"
+    }
+   ]
+  },
+  "heldout": {
+   "n": 2,
+   "items": [
+    {
+     "id": "spleen_12_z064",
+     "boxes_xyxy": [
+      [
+       85.0,
+       192.0,
+       126.5,
+       276.5
+      ]
+     ],
+     "image_sha256": "b322208a0014e2a6cb83d942faf7b9f491e61105d137353936de46f4f1bab9e8"
+    },
+    {
+     "id": "spleen_12_z065",
+     "boxes_xyxy": [
+      [
+       84.0,
+       188.0,
+       128.5,
+       281.5
+      ]
+     ],
+     "image_sha256": "a15bb04466f2060841a7c7f8ee646fddade7bfa2a14325b1c8f5c44d8eebefe4"
+    }
+   ]
+  }
+ },
+ "created": "2026-12-15T14:56:02+09:00"
+}

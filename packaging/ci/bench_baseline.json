@@ -1,0 +1,33 @@
+{
+ "schema": "tt-med-bench-baseline/1",
+ "port": "medsam-p150",
+ "host": "wavefive-r7-9700x",
+ "threshold": 0.15,
+ "source": "committed p150a evidence; AICLK was not recorded in those runs",
+ "metrics": {
+  "fast/python_call_p50": {
+   "value": 169.573,
+   "unit": "ms",
+   "better": "lower",
+   "n": 20,
+   "evidence": "packaging/evidence/p150/wavefive-r7-9700x/p150_fast.jsonl",
+   "path": [
+    {
+     "row": "python_call"
+    },
+    "ms",
+    "p50"
+   ],
+   "aiclk_mhz": null,
+   "aa_noise": {
+    "spread": 0.002,
+    "values": [
+     170.207,
+     170.549
+    ],
+    "recorded": "2026-12-15",
+    "aiclk_mhz_max": 1350
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 [project]
 name = "tt-medsam"
-version = "0.1.0"
+version = "0.2.0"
 description = "MedSAM (SAM ViT-B, box prompt) on Tenstorrent Blackhole p150 through TTNN, with an fp32 CPU reference backend"
 requires-python = ">=3.10"
 license = "Apache-2.0"
