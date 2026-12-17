@@ -1,6 +1,0 @@
-# WAVEFIVE test PC host CPU (AMD Ryzen 7 9700X, no device), code at 6ce5cc9 (0 dirty files), 2026-12-11T00:07:20+09:00
-# PYTHONPATH=code python packaging/evidence/p150/wavefive-r7-9700x/prompt_encoder_drift.py
-prompt.sparse differs max_abs 9.537e-07 n_diff 66/512 max_rel 2.025e-05
-prompt.dense equal max_abs 0.000e+00 n_diff 0/1048576 max_rel 0.000e+00
-prompt.image_pe differs max_abs 5.960e-08 n_diff 22512/1048576 max_rel 1.191e-07
-exit 0

@@ -28,7 +28,7 @@ ap.add_argument("--no-warmup", action="store_true", help="skip the warm-up call 
 ap.add_argument("--tag", default="", help="free-form marker on the command line, to find this process (not used)")
 ap.add_argument("--out-dir", default=str(REPO / "examples" / "output"))
 args = ap.parse_args()
-# Without the reference file (release v0.1 ships none) the sample image runs with the README's box, unscored.
+# Without the reference file (this release ships none) the sample image runs with the README's box, unscored.
 ref_path = Path(args.reference)
 ref = json.loads(ref_path.read_text()) if ref_path.is_file() or args.reference != str(SAMPLE) else \
     {"input": "spleen_10_z026.png", "box_xyxy": [77.0, 186.0, 140.5, 292.5]}

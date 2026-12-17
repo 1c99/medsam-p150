@@ -115,6 +115,8 @@ card:
   intended_use: >-
     Research on box-prompted segmentation of medical images (CT, MR, X-ray, ultrasound and other 2D slices), for
     example studying MedSAM's behaviour or running it in research pipelines on Tenstorrent hardware.
+  prerequisites: |
+    - 0.38 GB of free disk for the weights download (`medsam_vit_b.pth`)
   quickstart: |
     Send the CT slice shipped in this repo with its spleen box to `/predict`, on the port the server reported:
 
@@ -137,8 +139,10 @@ card:
 
     Any other field is refused with a 422.
 
-    Response for the sample slice from the fp32 CPU reference (`cpu_fp32` backend); on ttsim the tt backend returns
-    iou_pred 0.4609 and a mask that differs by 18 (fast) / 3 (accurate) pixels (area 2575 / 2558):
+    Response for the sample slice from the fp32 CPU reference (`cpu_fp32` backend). On the p150a of the WAVEFIVE
+    test PC the `tt` backend returned iou_pred 0.4609 (`fast`) and 0.4629 (`accurate`) and masks of 2575 and 2558
+    pixels (`packaging/evidence/p150/wavefive-r7-9700x/server_fast.smoke.json` and `server_accurate.smoke.json` of
+    release v0.1.0):
 
     ```json
     {"height": 512, "width": 512,
@@ -165,13 +169,12 @@ card:
 
     ### Example output
 
-    ![MedSAM spleen mask (red) for the green box prompt on the shipped CT slice, computed by the tt backend with the fast profile on the ttsim simulator](media/demo_tt_fast.png)
+    ![MedSAM spleen mask (red) for the green box prompt on the shipped CT slice, computed by the fp32 CPU reference backend](media/demo_cpu_fp32.png)
 
-    The shipped sample slice with its box prompt (green) and the mask this package's `tt` backend returned with the
-    `fast` profile on the ttsim simulator (red). `media/demo_cpu_fp32.png` is the fp32 CPU
-    render. Attributions: [`media/ATTRIBUTION.md`](media/ATTRIBUTION.md).
+    The shipped sample slice with its box prompt (green) and the mask (red) from this package's fp32 CPU reference
+    backend (`cpu_fp32`). Attributions: [`media/ATTRIBUTION.md`](media/ATTRIBUTION.md).
   performance: |
-    Accuracy validation in progress: the p150a outputs are being compared against fp32 reference outputs, using pass criteria fixed before measurement. Results will be published in v0.2.
+    Accuracy check v2 on the WAVEFIVE p150a, scored 2026-12-15: port verdict FAIL; `accurate` 11 PASS; `fast` 8 PASS, 3 FAIL. It measures agreement with the same model in fp32 on a CPU, not clinical accuracy. Every row with its numbers: https://github.com/1c99/medsam-p150/blob/main/docs/ACCURACY.md
 
     ### Speed on a p150
 
@@ -186,7 +189,7 @@ card:
     - Research use only. The weights are the MedSAM authors' checkpoint, which they permit for research use only.
     - Box prompts only: no point or mask prompts, one mask per box. 2D images only; send a 3D volume slice by slice, already windowed to 8 bits.
     - Batch 1, one image per request, one chip. Each request runs the image encoder again, even for the same image.
-    - Only CT was evaluated. Other modalities run the same code path untested.
+    - Only CT slices were compared with fp32 on the p150a. Other modalities run the same code path, untested.
     - Speed for `accurate` was not measured.
   licensing: |
     - Weights: the MedSAM ViT-B checkpoint by bowang-lab, through [Aniketg6/Fine-Tuned-MedSAM](https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM) at commit `674b6d7927359beb26a5aa51f76d580a9c35720a`, which states Apache-2.0. The authors' Google Drive folder that distributes the official file says the models can only be used for research purposes. Downloaded at serve time and checked against the official sha256, not redistributed here.

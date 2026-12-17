@@ -29,7 +29,7 @@ MedSAM box-prompted medical image segmentation running on one Tenstorrent Blackh
 
 Source: [`p150_fast.jsonl`](packaging/evidence/p150/wavefive-r7-9700x/p150_fast.jsonl) in [`packaging/evidence/p150/wavefive-r7-9700x/`](https://github.com/1c99/medsam-p150/tree/main/packaging/evidence/p150/wavefive-r7-9700x/).
 
-Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a**.
+Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a** (it runs; accuracy is in [Accuracy](#accuracy)).
 
 Every speed row with its N, p90 and evidence file: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
@@ -64,16 +64,40 @@ MEDSAM_PROFILE=fast python -m uvicorn --host 127.0.0.1 --port 20000 --lifespan o
 
 More: [PYTHON.md](PYTHON.md) (Python API), [SERVING.md](SERVING.md) (HTTP server).
 
-## Validation
+## Accuracy
 
-**Accuracy validation in progress: the p150a outputs are being compared against fp32 reference outputs, using pass criteria fixed before measurement. Results will be published in v0.2.**
+This check asks one question: does the p150a give the same answer as the same model on a CPU? It does not measure how often the model is right on real cases (clinical or task accuracy).
+
+Accuracy check v2 compares each p150a output with the fp32 output of the same model on a CPU.
+The p150a computes in lower precision than an fp32 CPU, so its answer differs a little from the fp32 answer. To judge how much difference is normal, the same model also ran in bf16 on the CPU. How far that bf16 CPU answer lands from the fp32 answer (`e_ref`) is the **bf16 envelope**: how much the answer naturally moves at bf16 precision. A row passes when the p150a's distance from the fp32 answer (`d_device`) is at most 1.5 x `e_ref` plus a small floor; together that is the `bound`. The rule, the factor and the floors were fixed before anything was measured ([pre-registration](https://github.com/1c99/tt-med/blob/main/docs/GATES_V2_PREREG.md)). An [addendum](https://github.com/1c99/tt-med/blob/main/docs/GATES_V2_1_ADDENDUM.md) of 2026-12-16 added two rules. It changed no constant and re-scored no result, and it discloses two ports measured before it.
+
+| profile | rows | PASS | FAIL | NO-DATA | NOT-GATED | INCONCLUSIVE |
+| --- | --- | --- | --- | --- | --- | --- |
+| `accurate` | 11 | 11 | 0 | 0 | 0 | 0 |
+| `fast` | 11 | 8 | 3 | 0 | 0 | 0 |
+
+Port verdict: **FAIL** (one failed row makes the port FAIL). Scored on 2026-12-15 on the WAVEFIVE p150a, code at `253d9fc`.
+
+Rows that did not pass:
+
+- `fast`, sample, mask_dice_vs_fp32: device vs fp32 0.996493, d_device 0.003507 > bound 0.00188 (e_ref 0.0005867): **FAIL**, outside the bf16 envelope (by design: bfloat8_b (bfp8) encoder weights and HiFi2 math); `accurate` passes this row.
+- `fast`, gate, mask_dice_vs_fp32_min: device vs fp32 0.996139, d_device 0.003861 > bound 0.00188 (e_ref 0.0005867): **FAIL**, outside the bf16 envelope (by design: bfloat8_b (bfp8) encoder weights and HiFi2 math); `accurate` passes this row.
+- `fast`, heldout, mask_dice_vs_fp32_min: device vs fp32 0.991658, d_device 0.008342 > bound 0.002786 (e_ref 0.001191): **FAIL**, outside the bf16 envelope (by design: bfloat8_b (bfp8) encoder weights and HiFi2 math); `accurate` passes this row.
+
+`fast` uses bfloat8_b (bfp8) encoder weights and HiFi2 math, which are less precise than bf16 by design, so its rows can fall outside the bf16 envelope. Its agreement with fp32 is the `device vs fp32` value.
+
+The Python class defaults to `fast`, which misses 3 rows of the bf16 envelope. For answers inside the envelope, pass `profile="accurate"`. The speed table measures `fast` only; `accurate` speed was not measured.
+
+The speed numbers above come from separate runs, not from this check. Commit hashes on this page (for example `253d9fc`) are from the development history, which is not public, so they cannot be looked up in this repository. `results.json` records the commit of the run, and `build_info.json` records the sha256 of the `code/` folder this release ships.
+
+Every row with its numbers: [docs/ACCURACY.md](docs/ACCURACY.md). Evidence: [`cleanroom-v2/results.json`](packaging/evidence/p150/wavefive-r7-9700x/cleanroom-v2/results.json), [`eval/v2/reference_manifest.v2.json`](eval/v2/reference_manifest.v2.json) (reference manifest).
 
 ## Limitations
 
 - Research use only. The weights are the MedSAM authors' checkpoint, which they permit for research use only.
 - Box prompts only: no point or mask prompts, one mask per box. 2D images only; send a 3D volume slice by slice, already windowed to 8 bits.
 - Batch 1, one image per request, one chip. Each request runs the image encoder again, even for the same image.
-- Only CT was evaluated. Other modalities run the same code path untested.
+- Only CT slices were compared with fp32 on the p150a. Other modalities run the same code path, untested.
 - Speed for `accurate` was not measured.
 
 ## Citation

@@ -1,0 +1,25 @@
+# Device CI for tt-med ci-device and tt-med bench (tt-med docs/CI.md). Same commands as the 2026-12-10 p150a runs
+# (device tests per profile, the stage PCC tests, and packaging/p150_first_hour.sh's warm Python row).
+schema: tt-med-ci/1
+port: medsam-p150
+env:
+  PYTHONPATH: "{repo}/code"
+  HF_HUB_OFFLINE: "1"
+  MEDSAM_DATA: "$HOME/.cache/tt_medsam/samples"  # code/scripts/fetch_samples.sh default
+device_suite:
+  - step: device_fast
+    pytest: ["-q", "-m", "device"]
+    env: {MEDSAM_PROFILE: fast, MEDSAM_REQUIRE_DATA: "1", MEDSAM_E2E_OUT: "{out}/e2e_device.jsonl"}
+  - step: device_accurate
+    pytest: ["-q", "-m", "device"]
+    env: {MEDSAM_PROFILE: accurate, MEDSAM_REQUIRE_DATA: "1", MEDSAM_E2E_OUT: "{out}/e2e_device.jsonl"}
+  - step: pcc
+    pytest: ["-q", "code/tt_medsam/tests/test_pcc_device.py"]
+    env: {}
+bench:
+  - run: fast
+    argv: ["python", "code/scripts/speed_table.py", "--part", "python", "--profile", "fast", "--iters", "20", "--out",
+           "{out}"]
+    metrics:
+      - {name: python_call_p50, path: [{row: python_call}, ms, p50], unit: ms, better: lower, n: 20,
+         evidence: packaging/evidence/p150/wavefive-r7-9700x/p150_fast.jsonl}
