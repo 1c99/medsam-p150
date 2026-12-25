@@ -56,26 +56,31 @@ class Split:
                                                 for i in self.items]}
 
 
+def _box_from_mask(gt: np.ndarray) -> tuple[float, ...]:
+    """box_1024_from_mask of a mask, in the pixels of that mask."""
+    from tt_medsam.host.preprocess import box_1024_from_mask
+
+    h, w = gt.shape
+    b = box_1024_from_mask(gt)
+    return float(b[0]) * w / 1024, float(b[1]) * h / 1024, float(b[2]) * w / 1024, float(b[3]) * h / 1024
+
+
 def load_split(split: str) -> Split:
     from tt_medsam.api import load_image
 
     if split == "sample":
-        ref = json.loads((SAMPLES / "spleen_10_z026.reference.json").read_text())
-        x0, y0, x1, y1 = ref["box_xyxy"]
-        boxes = (tuple(ref["box_xyxy"]), (max(0.0, x0 - 16), max(0.0, y0 - 16), min(float(ref["width"]), x1 + 16),
-                                          min(float(ref["height"]), y1 + 16)))
-        return Split(split, (Item("spleen_10_z026", load_image(SAMPLES / ref["input"]), boxes, None),))
+        gt = load_image(SAMPLES / "spleen_10_z026.gt.png") > 0
+        h, w = gt.shape
+        x0, y0, x1, y1 = box = _box_from_mask(gt)
+        boxes = (box, (max(0.0, x0 - 16), max(0.0, y0 - 16), min(float(w), x1 + 16), min(float(h), y1 + 16)))
+        return Split(split, (Item("spleen_10_z026", load_image(SAMPLES / "spleen_10_z026.png"), boxes, None),))
     from tt_medsam.data.msd_spleen import load_case
-    from tt_medsam.host.preprocess import box_1024_from_mask
 
     items = []
     for s in json.loads((ROOT / "eval" / "splits.json").read_text())[split]["samples"][:LIMIT]:
         case = load_case(s["case"])
         image, gt = case.image_u8[s["z"]], case.label[s["z"]] > 0
-        h, w = gt.shape
-        b = box_1024_from_mask(gt)
-        box = (float(b[0]) * w / 1024, float(b[1]) * h / 1024, float(b[2]) * w / 1024, float(b[3]) * h / 1024)
-        items.append(Item(s["id"], image, (box,), gt))
+        items.append(Item(s["id"], image, (_box_from_mask(gt),), gt))
     return Split(split, tuple(items))
 
 

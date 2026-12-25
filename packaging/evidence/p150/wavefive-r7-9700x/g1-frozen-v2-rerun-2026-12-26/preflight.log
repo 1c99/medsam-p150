@@ -1,0 +1,13 @@
+module code/scripts/cleanroom_v2_port.py
+package code/tt_medsam/__init__.py
+manifest_sha256 28794a852ed90028e5320056ec9a75e674e24ba915ac3d521e4dd9e0e6461708
+manifest_problems []
+sample n 1 inputs_match_manifest True
+gate n 2 inputs_match_manifest True
+heldout n 2 inputs_match_manifest True
+fp32 sample file_sha_match True
+fp32 gate file_sha_match True
+fp32 heldout file_sha_match True
+bf16 sample file_sha_match True
+bf16 gate file_sha_match True
+bf16 heldout file_sha_match True

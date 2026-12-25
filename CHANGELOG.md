@@ -6,7 +6,31 @@ All notable changes to medsam-p150 are listed here. The format follows
 
 ## [Unreleased]
 
-- Docs wording only: the machine the numbers were measured on is now called "the test PC". No code, number or link changed.
+## [0.3.0] - 2026-12-26
+
+Outputs of both profiles change: logits, masks and `iou_pred` are no longer the 0.2.1 ones.
+
+### Changed
+
+- `fast`: the image encoder stores bf16 weights and runs HiFi3 with fp32 dest accumulation and exact exp/GELU (before: bfloat8_b weights, HiFi2, bf16 accumulation, approximate exp/GELU). With the old setting three `fast` mask-Dice rows failed accuracy check v2 (2026-12-15: 19 of 22 rows pass, port verdict FAIL; that result stays on record).
+- Mask decoder, both profiles: activations in fp32 (before: bf16). Weights stay bf16.
+- IoU head, both profiles: runs on the host in fp32 with the upstream module (before: on the device).
+- `GET /info` reports each stage's activation dtype.
+- Speed (2026-12-26, medians of 3 alternated pairs, `speed_ab.jsonl` under `packaging/evidence/p150/wavefive-r7-9700x/speed-v0.3.0-quiet-2026-12-26/`): 0.3.0 is slower than 0.2.1 because it computes at higher precision: the `fast` encoder takes 117.4 ms instead of 112.4 (the `accurate` encoder is unchanged at 119.6 ms), the fp32 mask decoder takes 6.7 ms per box instead of 4.8 in both profiles, and a served request takes 181.5 ms instead of 173.5 on `fast` (8.0 ms more) and 183.2 ms instead of 180.7 on `accurate`.
+- Docs wording: the machine the numbers were measured on is called "the test PC".
+- Model card: no links to packages that are not on Hugging Face.
+
+### Added
+
+- The 2026-12-15 result, **FAIL** 19/22, stays first on record. The frozen check above, re-run once on the fixed code (2026-12-26, p150a): **PASS** 22/22 (`fast` 11/11, `accurate` 11/11, largest d / bound 0.570, no row PASS -> FAIL). This is a re-measurement, not a held-out test: the rows that failed were the target of the root-cause work, so the held-out evidence is the fresh check (40/40 per profile). It ran on development commit `bd9aaf4`: the Python modules under `code/tt_medsam/` (tests aside) differ from this release's only in the version string, and the scripts that differ read the sample box from the shipped mask instead (same box and inputs, bit for bit). One deviation from the record's environment: the device process ran without the canonical CPU variables; scoring the saved device outputs again with them gave identical rows. Evidence: `packaging/evidence/p150/wavefive-r7-9700x/g1-frozen-v2-rerun-2026-12-26/`.
+- A second accuracy check on 8 fresh slices, pre-registered before any output existed for them (`packaging/evidence/p150/wavefive-r7-9700x/prereg-fresh2-2026-12-25/PREREG_FRESH2_2026-12-25.md`, `code/scripts/v2_fresh2.py`): 2026-12-25, `fast` 40/40 and `accurate` 40/40, no row PASS -> FAIL. It does not re-score the v2 sample. An earlier fix that changed only the `fast` encoder was checked on 8 other slices on 2026-12-24 and failed (two `iou_pred` rows of one slice); it was not released.
+
+### Fixed
+
+- `code/scripts/cleanroom_v2.py refs` no longer crashes on a clone of this repository: the sample's box now comes from the shipped mask `spleen_10_z026.gt.png`, not from a `reference.json` that is not in the release. Inputs and boxes are the ones of the recorded check.
+- `code/scripts/speed_table.py` and `code/scripts/bench.py` had the same crash and take the box the same way (`code/scripts/sample_box.py`). The box is the same bit for bit.
+- The `eval` extra lists `safetensors`, which `cleanroom_v2.py` imports.
+- `tt-model.yaml` pins `torch==2.11.0`; without it the container image installed the newest CPU torch.
 
 ## [0.2.1] - 2026-12-17
 

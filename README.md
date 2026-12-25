@@ -14,20 +14,22 @@ MedSAM box-prompted medical image segmentation running on one Tenstorrent Blackh
 ## What it does
 
 - Segments one 2D medical image (8-bit grayscale or RGB, CT already windowed) from one or more bounding boxes. Returns one binary mask per box at the input size, and a predicted IoU.
-- Runs the SAM ViT-B image encoder once per image and the two-way transformer mask decoder once per box. The box prompt encoder runs on the host in fp32.
-- Runs the TTNN port on the p150a (`tt`) or the fp32 PyTorch reference on any CPU (`cpu_fp32`), in two precision profiles: `fast` (bfloat8_b encoder weights, HiFi2) and `accurate` (bf16, HiFi4).
+- Runs the SAM ViT-B image encoder once per image and the two-way transformer mask decoder once per box. The box prompt encoder and the IoU head (3 linears on one token) run on the host in fp32.
+- Runs the TTNN port on the p150a (`tt`) or the fp32 PyTorch reference on any CPU (`cpu_fp32`), in two precision profiles: `fast` (encoder at HiFi3) and `accurate` (encoder at HiFi4). Both store bf16 weights, accumulate in fp32 and run the mask decoder with fp32 activations.
 - Serves `POST /predict`, `GET /health` and `GET /info` with FastAPI.
 
 ## Results on Tenstorrent p150a
 
 | measurement | fast | accurate | unit |
 | --- | --- | --- | --- |
-| Image encoder, device trace replay (p50, N=50) | 112.4 | not measured | ms |
-| Mask decoder per box, device trace replay (p50, N=50) | 4.9 | not measured | ms |
-| Python `model(image, [box])` call, one box (p50, N=20) | 169.6 | not measured | ms |
-| Served `POST /predict`, one box, client wall (p50, N=40) | 170.9 | not measured | ms |
+| Image encoder, device trace replay | 117.4 | 119.6 | ms |
+| Mask decoder per box, device trace replay | 6.7 | 6.7 | ms |
+| Python `model(image, [box])` call, one box | 179.6 | 181.6 | ms |
+| Served `POST /predict`, one box, client wall | 181.5 | 183.2 | ms |
 
-Source: [`p150_fast.jsonl`](packaging/evidence/p150/wavefive-r7-9700x/p150_fast.jsonl) in [`packaging/evidence/p150/wavefive-r7-9700x/`](https://github.com/1c99/medsam-p150/tree/main/packaging/evidence/p150/wavefive-r7-9700x/).
+0.3.0 is slower than 0.2.1 because it computes at higher precision: the `fast` encoder takes 117.4 ms instead of 112.4 (the `accurate` encoder is unchanged at 119.6 ms), the fp32 mask decoder takes 6.7 ms per box instead of 4.8 in both profiles, and a served request takes 181.5 ms instead of 173.5 on `fast` (8.0 ms more) and 183.2 ms instead of 180.7 on `accurate`.
+
+Measured 2026-12-26 on the test PC's p150a with `code/scripts/speed_table.py` (20 iterations a run). 0.2.1 and 0.3.0 ran alternately, 3 pairs; each cell is the median of the 3 run p50 values. One background job using about one core was running and nothing else heavy. The 12 blocks (one version and profile each) started at a 1-minute load average under 2.5 on 16 threads, and 11 of the 12 blocks used stayed at or under 2.80. Three blocks were repeated once (two rose above 3, one saw another job start); one repeat (0.3.0 `accurate`, pair 1) rose to 3.66 itself and is used as measured. Source: [`speed_ab.jsonl`](packaging/evidence/p150/wavefive-r7-9700x/speed-v0.3.0-quiet-2026-12-26/speed_ab.jsonl), load per block in [`blocks.tsv`](packaging/evidence/p150/wavefive-r7-9700x/speed-v0.3.0-quiet-2026-12-26/blocks.tsv).
 
 Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a** (it runs; accuracy is in [Accuracy](#accuracy)).
 
@@ -84,9 +86,17 @@ Rows that did not pass:
 - `fast`, gate, mask_dice_vs_fp32_min: device vs fp32 0.996139, d_device 0.003861 > bound 0.00188 (e_ref 0.0005867): **FAIL**, outside the bf16 envelope (by design: bfloat8_b (bfp8) encoder weights and HiFi2 math); `accurate` passes this row.
 - `fast`, heldout, mask_dice_vs_fp32_min: device vs fp32 0.991658, d_device 0.008342 > bound 0.002786 (e_ref 0.001191): **FAIL**, outside the bf16 envelope (by design: bfloat8_b (bfp8) encoder weights and HiFi2 math); `accurate` passes this row.
 
-`fast` uses bfloat8_b (bfp8) encoder weights and HiFi2 math, which are less precise than bf16 by design, so its rows can fall outside the bf16 envelope. Its agreement with fp32 is the `device vs fp32` value.
+In the scored code, `fast` used bfloat8_b (bfp8) encoder weights and HiFi2 math, which are less precise than bf16 by design, so its rows could fall outside the bf16 envelope. Its agreement with fp32 is the `device vs fp32` value.
 
-The Python class defaults to `fast`, which misses 3 rows of the bf16 envelope. For answers inside the envelope, pass `profile="accurate"`. The speed table measures `fast` only; `accurate` speed was not measured.
+In that code the default `fast` profile missed those 3 rows. Version 0.3.0 changes the settings:
+
+### 0.3.0 settings: fresh check
+
+Fresh pre-registered check, 2026-12-25, on the p150a: **PASS**. 8 slices of 8 patients that no earlier run had used, 40 v2 rows per profile: `fast` 40 PASS, `accurate` 40 PASS, no row PASS -> FAIL. The v0.1.0 settings on the same slices: `fast` 35 PASS, 5 FAIL; `accurate` 40 PASS. It is a small sample, and it does not re-score the check above: the v2 result on record stays **FAIL**. The pre-registration is published verbatim: the file's sha256 is `427909d7c2707045d44c47b2121dda88456718ddbd04393f4eb277a22319efb3`, the `prereg_sha256` in `results.json`.
+
+The 2026-12-15 result, **FAIL** 19/22, stays first on record. The frozen check above, re-run once on the fixed code (2026-12-26, p150a): **PASS** 22/22 (`fast` 11/11, `accurate` 11/11, largest d / bound 0.570, no row PASS -> FAIL). This is a re-measurement, not a held-out test: the rows that failed were the target of the root-cause work, so the held-out evidence is the fresh check (40/40 per profile). It ran on development commit `bd9aaf4`: the Python modules under `code/tt_medsam/` (tests aside) differ from this release's only in the version string, and the scripts that differ read the sample box from the shipped mask instead (same box and inputs, bit for bit). One deviation from the record's environment: the device process ran without the canonical CPU variables; scoring the saved device outputs again with them gave identical rows. Every row: [`RESULT.md`](packaging/evidence/p150/wavefive-r7-9700x/g1-frozen-v2-rerun-2026-12-26/RESULT.md).
+
+Rule and sample: [pre-registration](packaging/evidence/p150/wavefive-r7-9700x/prereg-fresh2-2026-12-25/PREREG_FRESH2_2026-12-25.md). Every row: [`results.json`](packaging/evidence/p150/wavefive-r7-9700x/prereg-fresh2-2026-12-25/results.json).
 
 The speed numbers above come from separate runs, not from this check. Commit hashes on this page (for example `253d9fc`) are from the development history, which is not public, so they cannot be looked up in this repository. `results.json` records the commit of the run, and `build_info.json` records the sha256 of the `code/` folder this release ships.
 
@@ -98,7 +108,7 @@ Every row with its numbers: [docs/ACCURACY.md](docs/ACCURACY.md). Evidence: [`cl
 - Box prompts only: no point or mask prompts, one mask per box. 2D images only; send a 3D volume slice by slice, already windowed to 8 bits.
 - Batch 1, one image per request, one chip. Each request runs the image encoder again, even for the same image.
 - Only CT slices were compared with fp32 on the p150a. Other modalities run the same code path, untested.
-- Speed for `accurate` was not measured.
+- The 2026-12-15 record scored the v0.2.1 and earlier settings. The 0.3.0 settings have held-out evidence on 8 CT slices only; the other 0.3.0 result is a re-measurement on the record's own samples (Accuracy).
 
 ## Citation
 

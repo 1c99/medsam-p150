@@ -1,0 +1,152 @@
+{
+ "schema": "tt-med/reference-manifest/v2",
+ "port": "medsam-p150",
+ "port_commit": "d9d266063120ce38aa34eb0643ed785f7614521a",
+ "host": {
+  "label": "wavefive-r7-9700x",
+  "cpu": "AMD Ryzen 7 9700X 8-Core Processor",
+  "os": "Linux 7.0.0-44-generic",
+  "python": "3.12.12",
+  "torch": "2.11.0+cpu",
+  "numpy": "1.26.4",
+  "aten_cpu_capability": "AVX2",
+  "torch_threads": 8,
+  "interop_threads": 16,
+  "mkl": true,
+  "mkldnn": true,
+  "env": {
+   "ATEN_CPU_CAPABILITY": "avx2",
+   "MKL_CBWR": "AVX2,STRICT",
+   "ONEDNN_MAX_CPU_ISA": "AVX2",
+   "OMP_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8"
+  },
+  "deviations": []
+ },
+ "entries": [
+  {
+   "role": "fp32",
+   "sample": "all",
+   "split": "fresh2-2026-12-25",
+   "status": "ok",
+   "path": "eval/cache/v2-fresh2-2026-12-25/ref.fp32.safetensors",
+   "sha256": "567b64d6452171d661ac75b5554fea3b8f19563014cc8cee85b3f425dd98c3c0",
+   "bytes": 10487616,
+   "tensor_sha256": "45aeb2e93b41003e71a3c3ee7e325348607369f9b080aaa2043d78b036c63a6a"
+  },
+  {
+   "role": "bf16",
+   "sample": "all",
+   "split": "fresh2-2026-12-25",
+   "status": "ok",
+   "path": "eval/cache/v2-fresh2-2026-12-25/ref.bf16.safetensors",
+   "sha256": "cd4cbf17ad67a8c7daa5f75c4b2fa5bbf84ffb1c9837bf5514a5fb9e23fdd6ae",
+   "bytes": 10487616,
+   "tensor_sha256": "77a57c9eb50f31b4769efcf5f0320127bbfedd5ea965216200d5ecc95bdd0c3a"
+  }
+ ],
+ "inputs": {
+  "fresh2-2026-12-25": {
+   "n": 8,
+   "items": [
+    {
+     "id": "spleen_26_z001",
+     "boxes_xyxy": [
+      [
+       33.0,
+       135.0,
+       140.5,
+       263.5
+      ]
+     ],
+     "image_sha256": "ef191c5546593e9f4e17452245e01a667ebfa38aa9d9bc23e0963ee36af3804f"
+    },
+    {
+     "id": "spleen_22_z076",
+     "boxes_xyxy": [
+      [
+       93.0,
+       195.0,
+       166.5,
+       309.5
+      ]
+     ],
+     "image_sha256": "592af6808554da305448aefde8a427be5e28e8b9617429d0575cdb949e3d8d0c"
+    },
+    {
+     "id": "spleen_19_z033",
+     "boxes_xyxy": [
+      [
+       87.0,
+       188.0,
+       180.5,
+       293.5
+      ]
+     ],
+     "image_sha256": "1684656a85ecff3ef78cf1d9b1fae132b73a798d1e64d62205a832b1657909ee"
+    },
+    {
+     "id": "spleen_60_z076",
+     "boxes_xyxy": [
+      [
+       61.0,
+       130.0,
+       195.5,
+       260.5
+      ]
+     ],
+     "image_sha256": "8fbcdbda634878ef4e3e3510539a20a77e08f2263062178c2f19b1b88f9c1f1c"
+    },
+    {
+     "id": "spleen_63_z039",
+     "boxes_xyxy": [
+      [
+       50.0,
+       132.0,
+       195.5,
+       255.5
+      ]
+     ],
+     "image_sha256": "d9a26ed2b69f3d808db8cacbe4965e0ee0d31316746a79a395ff10161c5fc8d6"
+    },
+    {
+     "id": "spleen_12_z093",
+     "boxes_xyxy": [
+      [
+       70.0,
+       139.0,
+       210.5,
+       317.5
+      ]
+     ],
+     "image_sha256": "74fdf438b8f55048b99bd5b598e6d5a6a1f42bc3ead839e314da88a0b4bb1b47"
+    },
+    {
+     "id": "spleen_16_z047",
+     "boxes_xyxy": [
+      [
+       82.0,
+       162.0,
+       202.5,
+       248.5
+      ]
+     ],
+     "image_sha256": "16e6378440f3d1bdb70133568875ddf8d687d075124354d7394446dfa6fa103c"
+    },
+    {
+     "id": "spleen_25_z053",
+     "boxes_xyxy": [
+      [
+       52.0,
+       149.0,
+       183.5,
+       241.5
+      ]
+     ],
+     "image_sha256": "f810dc0b41d64f0f66bf8392067f70bad7e2da3bfc65cc3e29bdf80bd489f25a"
+    }
+   ]
+  }
+ },
+ "created": "2026-12-25T17:03:02+09:00"
+}

@@ -1,10 +1,10 @@
 {
  "schema": "tt-medical-build-info/1",
  "bundle": "medsam-p150",
- "recorded_at": "2026-12-17T05:16:41Z",
+ "recorded_at": "2026-12-25T17:44:57Z",
  "image": null,
  "image_status": "not built: tt-model package --container needs amd64 Docker; not run",
- "code_sha256": "7726b0d13c9855c2af74160da5119fe8b5b01b9c16e4a88c4681aacf32a6dd07",
+ "code_sha256": "0d9cd7a5190d2590ad0f8bc0a984ed437abfeaf4fc6fa456cb71ca2b6562bf7c",
  "tt_metal": {
   "sha": "18b718f8cc9c9f15ecec754e28489d1dc915dd81",
   "describe": "v0.81.0-rc1",

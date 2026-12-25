@@ -48,7 +48,10 @@ runtime:
   app: "tt_medsam.server.app:app"
   mesh_shape_env: TT_MESH_SHAPE
   # On top of the kind defaults (fastapi, uvicorn, pydantic>=2, pillow) and the pinned torch. numpy stays < 2 (ttnn).
+  # torch==2.11.0 (CPU wheel) is the test PC reference environment and tt-metal 18b718f8's own pin. tt-model reads
+  # that pin only from a local tt-metal tree; source.tt_metal here is a git ref, so it is pinned explicitly.
   packages:
+    - "torch==2.11.0"
     - "numpy>=1.24.4,<2"
     - "scikit-image>=0.22"
     - huggingface_hub
@@ -66,11 +69,11 @@ serve:
 # Precision profiles: every dtype and kernel choice comes from code/tt_medsam/tt/profiles.py PROFILES[MEDSAM_PROFILE].
 serve_profiles:
   - name: fast
-    description: "Encoder bfloat8_b weights, HiFi2, bf16 accumulation, approximate exp/GELU; decoder bf16 HiFi4 fp32-accumulate"
+    description: "Encoder bf16 weights, HiFi3, fp32 accumulation, exact exp/GELU; decoder fp32 activations, bf16 weights, HiFi4 fp32-accumulate"
     env:
       MEDSAM_PROFILE: fast
   - name: accurate
-    description: "Encoder bf16 weights, HiFi4, fp32 accumulation, exact exp/GELU; decoder bf16 HiFi4 fp32-accumulate"
+    description: "Encoder bf16 weights, HiFi4, fp32 accumulation, exact exp/GELU; decoder fp32 activations, bf16 weights, HiFi4 fp32-accumulate"
     env:
       MEDSAM_PROFILE: accurate
 default_profile: fast
@@ -86,6 +89,7 @@ verify:
   - "from tt_medsam.tt.profiles import PROFILES; assert set(PROFILES) == {'fast', 'accurate'}"
   - "from tt_medsam.api import DEFAULT_PROFILE; assert DEFAULT_PROFILE == 'fast'"
   - "import ttnn; assert hasattr(ttnn, 'DispatchCoreConfig') and hasattr(ttnn, 'transformer')"
+  - "import torch; assert torch.__version__ == '2.11.0+cpu', torch.__version__"
 
 card:
   # The published README.md is generated from this block by `tt-model package` (render_model_card).
@@ -110,8 +114,8 @@ card:
     `pre_CT_MR.py`, which built MedSAM's training data (bicubic resize to 1024 and min-max scaling, with no uint8
     re-quantization; the upstream `MedSAM_Inference.py` re-quantizes to uint8 first, so its input differs slightly);
     postprocessing is `MedSAM_Inference.py`'s (sigmoid, bilinear upsampling and a 0.5
-    threshold). The encoder runs once per image and the decoder once per box; the box prompt encoder runs on the host
-    in fp32.
+    threshold). The encoder runs once per image and the decoder once per box; the box prompt encoder and the IoU head
+    run on the host in fp32.
   intended_use: >-
     Research on box-prompted segmentation of medical images (CT, MR, X-ray, ultrasound and other 2D slices), for
     example studying MedSAM's behaviour or running it in research pipelines on Tenstorrent hardware.
@@ -176,21 +180,27 @@ card:
   performance: |
     Accuracy check v2 on the test PC's p150a, scored 2026-12-15: port verdict FAIL; `accurate` 11 PASS; `fast` 8 PASS, 3 FAIL. It measures agreement with the same model in fp32 on a CPU, not clinical accuracy. Every row with its numbers: https://github.com/1c99/medsam-p150/blob/main/docs/ACCURACY.md
 
+    Version 0.3.0 changes the precision settings (bf16 `fast` encoder, fp32 decoder activations, IoU head on the host in fp32); the result above was scored with the earlier settings and stays on record. Fresh pre-registered check, 2026-12-25, on the p150a: **PASS**. 8 slices of 8 patients that no earlier run had used, 40 v2 rows per profile: `fast` 40 PASS, `accurate` 40 PASS, no row PASS -> FAIL. The v0.1.0 settings on the same slices: `fast` 35 PASS, 5 FAIL; `accurate` 40 PASS. It is a small sample, and it does not re-score that result: the v2 result on record stays **FAIL**. The pre-registration is published verbatim: the file's sha256 is `427909d7c2707045d44c47b2121dda88456718ddbd04393f4eb277a22319efb3`, the `prereg_sha256` in `results.json`.
+
+    The 2026-12-15 result, **FAIL** 19/22, stays first on record. The frozen check of 2026-12-15, re-run once on the fixed code (2026-12-26, p150a): **PASS** 22/22 (`fast` 11/11, `accurate` 11/11, largest d / bound 0.570, no row PASS -> FAIL). This is a re-measurement, not a held-out test: the rows that failed were the target of the root-cause work, so the held-out evidence is the fresh check (40/40 per profile). It ran on development commit `bd9aaf4`: the Python modules under `code/tt_medsam/` (tests aside) differ from this release's only in the version string, and the scripts that differ read the sample box from the shipped mask instead (same box and inputs, bit for bit). One deviation from the record's environment: the device process ran without the canonical CPU variables; scoring the saved device outputs again with them gave identical rows. Evidence: `packaging/evidence/p150/wavefive-r7-9700x/g1-frozen-v2-rerun-2026-12-26/`.
+
     ### Speed on a p150
 
-    Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence in `packaging/evidence/p150/wavefive-r7-9700x/`; `docs/PERFORMANCE.md` has every speed row and how it was measured.
+    Measured 2026-12-26 on the test PC's p150a with `code/scripts/speed_table.py` (20 iterations a run). 0.2.1 and 0.3.0 ran alternately, 3 pairs; each cell is the median of the 3 run p50 values. One background job using about one core was running and nothing else heavy. The 12 blocks (one version and profile each) started at a 1-minute load average under 2.5 on 16 threads, and 11 of the 12 blocks used stayed at or under 2.80. Three blocks were repeated once (two rose above 3, one saw another job start); one repeat (0.3.0 `accurate`, pair 1) rose to 3.66 itself and is used as measured. Source: `packaging/evidence/p150/wavefive-r7-9700x/speed-v0.3.0-quiet-2026-12-26/speed_ab.jsonl`; `docs/PERFORMANCE.md` has 0.2.1 beside 0.3.0.
 
-    - Image encoder, device trace replay (p50, N=50): 112.4 ms (`fast`)
-    - Mask decoder per box, device trace replay (p50, N=50): 4.9 ms (`fast`)
-    - Python `model(image, [box])` call, one box (p50, N=20): 169.6 ms (`fast`)
-    - Served `POST /predict`, one box, client wall (p50, N=40): 170.9 ms (`fast`)
+    - Image encoder, device trace replay: 117.4 ms (`fast`), 119.6 ms (`accurate`)
+    - Mask decoder per box, device trace replay: 6.7 ms (`fast`), 6.7 ms (`accurate`)
+    - Python `model(image, [box])` call, one box: 179.6 ms (`fast`), 181.6 ms (`accurate`)
+    - Served `POST /predict`, one box, client wall: 181.5 ms (`fast`), 183.2 ms (`accurate`)
+
+    0.3.0 is slower than 0.2.1 because it computes at higher precision: the `fast` encoder takes 117.4 ms instead of 112.4 (the `accurate` encoder is unchanged at 119.6 ms), the fp32 mask decoder takes 6.7 ms per box instead of 4.8 in both profiles, and a served request takes 181.5 ms instead of 173.5 on `fast` (8.0 ms more) and 183.2 ms instead of 180.7 on `accurate`.
   limitations: |
     - Research use only. Not a medical device, not for diagnosis, and not for any clinical decision.
     - Research use only. The weights are the MedSAM authors' checkpoint, which they permit for research use only.
     - Box prompts only: no point or mask prompts, one mask per box. 2D images only; send a 3D volume slice by slice, already windowed to 8 bits.
     - Batch 1, one image per request, one chip. Each request runs the image encoder again, even for the same image.
     - Only CT slices were compared with fp32 on the p150a. Other modalities run the same code path, untested.
-    - Speed for `accurate` was not measured.
+    - The 0.3.0 precision settings have held-out evidence against fp32 on 8 CT slices only; the recorded v2 result (FAIL) is for the earlier settings.
   licensing: |
     - Weights: the MedSAM ViT-B checkpoint by bowang-lab, through [Aniketg6/Fine-Tuned-MedSAM](https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM) at commit `674b6d7927359beb26a5aa51f76d580a9c35720a`, which states Apache-2.0. The authors' Google Drive folder that distributes the official file says the models can only be used for research purposes. Downloaded at serve time and checked against the official sha256, not redistributed here.
     - Upstream code: `code/tt_medsam/reference/segment_anything/` is vendored from [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM) at `d71e8a1` (Meta's Segment Anything modelling code), Apache-2.0; its licence is in that directory. The pre- and post-processing in `code/tt_medsam/host/` follows the same repository. The TTNN mask decoder follows the structure of `models/demos/vision/segmentation/sam2/tt/tt_mask_decoder.py` from [tenstorrent/tt-metal PR #50802](https://github.com/tenstorrent/tt-metal/pull/50802), which was closed without being merged (commit `eyonce/tt-metal@718b462c`); those files are Apache-2.0 (SPDX headers). That code is not part of tt-metal at `18b718f8`.
@@ -201,9 +211,6 @@ card:
   related: |
     - [1c99/rad-dino-p150](https://huggingface.co/1c99/rad-dino-p150): RAD-DINO chest X-ray image encoder on the p150.
     - [1c99/totalsegmentator-p150](https://huggingface.co/1c99/totalsegmentator-p150): TotalSegmentator CT and MR segmentation on the p150.
-    - [1c99/medgemma-4b-p150](https://huggingface.co/1c99/medgemma-4b-p150): MedGemma 4B medical image-text model on the p150.
-    - [1c99/flexray-p150](https://huggingface.co/1c99/flexray-p150): FleXray anatomy segmentation in 2D X-ray radiographs on the p150.
-    - [1c99/h-optimus-0-p150](https://huggingface.co/1c99/h-optimus-0-p150): H-optimus-0 histology tile embeddings on the p150.
   license:
     id: apache-2.0
   pipeline_tag: "image-segmentation"

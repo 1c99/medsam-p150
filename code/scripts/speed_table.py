@@ -32,8 +32,10 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sample_box import sample  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
-SAMPLE = REPO / "code" / "tt_medsam" / "samples" / "spleen_10_z026.reference.json"
 GOLDENS = REPO / "eval" / "goldens"
 WHERE = ("p150", "ttsim")
 NOT_RUN = "runs on p150; not yet run"
@@ -143,11 +145,6 @@ def trace_error(message: str) -> str:
     lines = [ln.strip() for ln in message.splitlines() if ln.strip()]
     why = [ln for ln in lines if "not supported" in ln.lower()] or lines or ["unknown error"]
     return why[0][:200]
-
-
-def sample() -> tuple[dict, Path]:
-    ref = json.loads(SAMPLE.read_text())
-    return ref, SAMPLE.parent / ref["input"]
 
 
 def server_info(url: str, profile: str) -> dict:
@@ -280,7 +277,7 @@ def device_part(*, profile: str, iters: int, where: str, decoder_only: bool) -> 
                 enc_tr(enc_in)
             dec_traced = time_replay(dec_tr, (tok,), sync, iters)
             outs = dec_tr(tok)
-            dec_check = {name: bitwise(r, ttnn.to_torch(o)) for name, r, o in zip(("logits", "iou"), dec_ref, outs)}
+            dec_check = {name: bitwise(r, ttnn.to_torch(o)) for name, r, o in zip(("logits", "iou_token"), dec_ref, outs)}
         except TraceUnavailable as e:
             err = trace_error(str(e))
             print(f"trace unavailable: {err}", flush=True)

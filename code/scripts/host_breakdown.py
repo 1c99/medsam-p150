@@ -7,7 +7,8 @@ device stage so each stage owns its device time. Appends one JSON line to --out.
 
 The stages are the ones MedSAM.prepare / run / Segmentation.to_dict do, called one at a time:
 decode (PNG bytes -> array), resize (image_to_input minus its min-max), minmax, host_tensor (NCHW fp32 -> host
-bfloat16 ROW_MAJOR in the encoder's upload layout, tt.trace.host_image), upload, encoder, prompt (host prompt encoder + token upload), decoder, readback,
+bfloat16 ROW_MAJOR in the encoder's upload layout, tt.trace.host_image), upload, encoder, prompt (host prompt encoder + token upload), decoder, readback (logits, and
+the IoU token through the host IoU head),
 postprocess (sigmoid, bilinear to the input size, threshold), json (to_dict + json.dumps). ``api_call`` is the
 unsplit ``model(image, [box])`` on the same image.
 ``program_cache_entries`` before and after the timed calls shows whether a call compiles anything.
@@ -66,11 +67,11 @@ def breakdown(model, png: bytes, box, iters: int) -> dict:
         tokens = tt.decoder.upload_tokens(tt.sparse_prompt(b1024))
         sync()
         t = lap("prompt", t)
-        lo, iou = tt.decoder(src, tt.image_pe, tokens)
+        lo, iou_token = tt.decoder(src, tt.image_pe, tokens)
         sync()
         t = lap("decoder", t)
         logits = ttnn.to_torch(lo).float().reshape(1, 1, LOW_RES, LOW_RES).numpy()
-        ttnn.to_torch(iou)
+        tt.decoder.iou(iou_token)
         t = lap("readback", t)
         logits_to_mask(logits, *arr.shape[:2])
         t = lap("postprocess", t)

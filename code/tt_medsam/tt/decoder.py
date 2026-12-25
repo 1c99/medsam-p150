@@ -7,11 +7,15 @@ TtTwoWayTransformer, Apache-2.0), minus the SAM2-only high-res skips and object-
   fused SDPA buys nothing here;
 - each ConvTranspose2d (kernel 2, stride 2, no overlap) is a linear to 4 * C_out followed by a
   depth-to-space permute, which is the same arithmetic without conv weight preparation;
-- only hypernetwork MLP 0 runs, because only mask 0 is returned.
+- only hypernetwork MLP 0 runs, because only mask 0 is returned;
+- the IoU head (3 linears on the one IoU token, 0.13 MFLOP) runs on the host in fp32, with the upstream module. On
+  the device its fp32 operands are read as TF32, truncated, which biased iou_pred low by about 0.0006 on 35
+  diagnosis slices (an fp32 host head on the same device token removed it; measured 2026-12-25).
 
 Layouts: image tokens (1, 4096, 256) raster order; prompt tokens (1, 7, 256) = [iou, 4 mask tokens, 2 box corners].
 """
 
+import copy
 from dataclasses import dataclass
 
 import torch
@@ -134,7 +138,7 @@ class MaskDecoder:
     up_norm: LayerNorm
     up2: ConvTranspose2x2
     hyper0: MLP
-    iou_head: MLP
+    iou_head: torch.nn.Module  # host, fp32
     output_tokens: torch.Tensor
     prec: Precision
     device: object
@@ -152,21 +156,25 @@ class MaskDecoder:
             LayerNorm.from_torch(ln.weight, ln.bias, ln.eps, device),
             ConvTranspose2x2.from_torch(up2, device, w),
             MLP.from_torch(md.output_hypernetworks_mlps[0].layers, device, w),
-            MLP.from_torch(md.iou_prediction_head.layers, device, w),
+            copy.deepcopy(md.iou_prediction_head).float().eval(),
             torch.cat([md.iou_token.weight, md.mask_tokens.weight], dim=0).detach().float(),
             prec,
             device,
         )
 
     def upload_tokens(self, sparse: torch.Tensor) -> ttnn.Tensor:
-        """sparse (1, 2, 256) from the host prompt encoder -> device tokens (1, 7, 256)."""
-        return to_device(torch.cat([self.output_tokens[None], sparse.float()], dim=1), self.device)
+        """sparse (1, 2, 256) from the host prompt encoder -> device tokens (1, 7, 256) in prec.activations."""
+        return to_device(torch.cat([self.output_tokens[None], sparse.float()], dim=1), self.device,
+                         dtype=self.prec.activations)
 
     def __call__(self, src, image_pe, tokens, on_stage=None):
-        """src = image embedding + dense prompt embedding, (1, 4096, 256); image_pe (1, 4096, 256); tokens (1, 7, 256).
-        Returns (low-res logits (1, 1, 65536), iou (1, 1, 4))."""
+        """src = image embedding + dense prompt embedding, (1, 4096, 256), in the encoder's dtype; image_pe
+        (1, 4096, 256) and tokens (1, 7, 256) in prec.activations. Returns (low-res logits (1, 1, 65536), IoU token
+        (1, 1, 256)), both on device in prec.activations; ``iou`` turns the token into iou_pred."""
         emit = on_stage or (lambda name, t: None)
         cfg = self.prec.kernel_config(self.device)
+        if src.dtype != self.prec.activations:
+            src = ttnn.typecast(src, self.prec.activations)
         queries, keys = tokens, src
         for layer in self.layers:
             queries, keys = layer(queries, keys, tokens, image_pe, cfg)
@@ -180,8 +188,15 @@ class MaskDecoder:
         up = ttnn.gelu(self.up2(x, 2 * GRID, cfg), fast_and_approximate_mode=False)
         emit("decoder.upscaled", up)
         hyper = self.hyper0(ttnn.slice(queries, (0, 1, 0), (1, 2, 256)), cfg)
-        iou = self.iou_head(ttnn.slice(queries, (0, 0, 0), (1, 1, 256)), cfg)
-        emit("decoder.iou_head", iou)
+        iou_token = ttnn.slice(queries, (0, 0, 0), (1, 1, 256))
         logits = ttnn.matmul(hyper, up, transpose_b=True, compute_kernel_config=cfg)
         emit("decoder.low_res_logits", logits)
-        return logits, iou
+        return logits, iou_token
+
+    @torch.no_grad()
+    def iou(self, iou_token, on_stage=None) -> torch.Tensor:
+        """IoU token (1, 1, 256) from ``__call__`` -> iou of the 4 masks (1, 4) float32, by the host fp32 head."""
+        iou = self.iou_head(ttnn.to_torch(iou_token).float().reshape(1, 256))
+        if on_stage:
+            on_stage("decoder.iou_head", iou)
+        return iou

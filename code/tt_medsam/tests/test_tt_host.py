@@ -296,3 +296,58 @@ def test_encoder_upload_and_trace_host_image_send_patch_rows_row_major(fake_ttnn
     host_image(image)
     assert [s[0] for s in sent] == [(64, 16, 64, 48)] * 2
     assert {repr(s[2]) for s in sent} == {"ROW_MAJOR_LAYOUT"} and {repr(s[1]) for s in sent} == {"bfloat16"}
+
+
+@pytest.mark.parametrize("profile", ["fast", "accurate"])
+def test_info_reports_bf16_encoder_and_fp32_decoder_activations(fake_ttnn, tt_backend, profile):
+    device_opener(fake_ttnn, [])
+    precision = tt_backend("ckpt", profile, 0).precision
+    assert (precision["encoder"]["activations"], precision["decoder"]["activations"]) == ("bfloat16", "float32")
+    assert precision["decoder"]["weights"] == "bfloat16"
+
+
+def test_decoder_tokens_and_trace_host_tokens_use_the_decoder_activation_dtype(fake_ttnn):
+    """The trace copies host_tokens into the tensor upload_tokens made, so both must be the decoder's dtype."""
+    import torch
+
+    from tt_medsam.tt.decoder import MaskDecoder
+    from tt_medsam.tt.profiles import PROFILES
+    from tt_medsam.tt.trace import host_tokens
+
+    sent = []
+    fake_ttnn.from_torch = lambda t, dtype=None, layout=None, device=None: sent.append((tuple(t.shape), repr(dtype)))
+    decoder = SimpleNamespace(output_tokens=torch.zeros(5, 256), prec=PROFILES["fast"].decoder, device="dev")
+    sparse = torch.zeros(1, 2, 256)
+    MaskDecoder.upload_tokens(decoder, sparse)
+    host_tokens(SimpleNamespace(decoder=decoder, sparse_prompt=lambda box: sparse), torch.zeros(4))
+    assert sent == [((1, 7, 256), "float32")] * 2
+
+
+def test_decode_takes_iou_pred_from_the_host_fp32_head_on_the_device_iou_token(fake_ttnn):
+    import torch
+
+    from tt_medsam.tt.decoder import MaskDecoder
+    from tt_medsam.tt.model import TtMedSAM
+
+    head = torch.nn.Sequential(torch.nn.Linear(256, 256), torch.nn.ReLU(), torch.nn.Linear(256, 4))
+    token = torch.randn(1, 1, 256)
+    fake_ttnn.add = lambda a, b: "src"
+    fake_ttnn.to_torch = lambda t: t
+
+    class Decoder:
+        iou_head = head
+        iou = MaskDecoder.iou
+
+        def upload_tokens(self, sparse):
+            return "tokens"
+
+        def __call__(self, src, image_pe, tokens, on_stage=None):
+            return torch.zeros(1, 1, 65536), token
+
+    model = SimpleNamespace(decoder=Decoder(), dense="dense", image_pe="pe", sparse_prompt=lambda box: None)
+    stages = {}
+    _, iou = TtMedSAM.decode(model, "embedding", torch.zeros(2, 4), on_stage=stages.__setitem__)
+    with torch.no_grad():
+        want = head(token.reshape(1, 256))
+    assert iou.dtype == torch.float32 and torch.equal(iou, torch.cat([want[:, :1]] * 2))
+    assert torch.equal(stages["decoder.iou_head"], want)

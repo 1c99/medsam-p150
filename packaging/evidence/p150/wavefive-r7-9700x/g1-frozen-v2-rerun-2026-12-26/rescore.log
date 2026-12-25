@@ -1,0 +1,23 @@
+medsam-p150: v2 verdict PASS {'PASS': 22, 'FAIL': 0, 'INCONCLUSIVE': 0, 'NO-DATA': 0, 'NOT-GATED': 0}
+  PASS         fast:sample.mask_dice_vs_fp32: d_device 0.000977517 <= 1.5 * 0.00058674 + 0.001
+  PASS         fast:sample.logits_pcc_vs_fp32: d_device 2.46225e-05 <= 1.5 * 0.000297513 + 1e-05
+  PASS         fast:sample.iou_pred_abs_err_vs_fp32: d_device 0.00166544 <= 1.5 * 0.000995606 + 0.002
+  PASS         fast:gate.mask_dice_vs_fp32_min: d_device 0.000977517 <= 1.5 * 0.00058674 + 0.001
+  PASS         fast:gate.logits_pcc_vs_fp32_min: d_device 2.46222e-05 <= 1.5 * 0.000297511 + 1e-05
+  PASS         fast:gate.mean_abs_delta_dsc: d_device 0.000366367 <= 1.5 * 0.000231383 + 0.002
+  PASS         fast:gate.iou_pred_abs_err_vs_fp32_max: d_device 0.00293261 <= 1.5 * 0.00251037 + 0.002
+  PASS         fast:heldout.mask_dice_vs_fp32_min: d_device 0.0015873 <= 1.5 * 0.00119095 + 0.001
+  PASS         fast:heldout.logits_pcc_vs_fp32_min: d_device 5.54332e-05 <= 1.5 * 0.000619378 + 1e-05
+  PASS         fast:heldout.mean_abs_delta_dsc: d_device 0.000966858 <= 1.5 * 0.000722536 + 0.002
+  PASS         fast:heldout.iou_pred_abs_err_vs_fp32_max: d_device 0.00107613 <= 1.5 * 0.0014897 + 0.002
+  PASS         accurate:sample.mask_dice_vs_fp32: d_device 0.000782167 <= 1.5 * 0.00058674 + 0.001
+  PASS         accurate:sample.logits_pcc_vs_fp32: d_device 2.62427e-05 <= 1.5 * 0.000297513 + 1e-05
+  PASS         accurate:sample.iou_pred_abs_err_vs_fp32: d_device 0.000817418 <= 1.5 * 0.000995606 + 0.002
+  PASS         accurate:gate.mask_dice_vs_fp32_min: d_device 0.000782167 <= 1.5 * 0.00058674 + 0.001
+  PASS         accurate:gate.logits_pcc_vs_fp32_min: d_device 2.62424e-05 <= 1.5 * 0.000297511 + 1e-05
+  PASS         accurate:gate.mean_abs_delta_dsc: d_device 0.000202735 <= 1.5 * 0.000231383 + 0.002
+  PASS         accurate:gate.iou_pred_abs_err_vs_fp32_max: d_device 0.00242835 <= 1.5 * 0.00251037 + 0.002
+  PASS         accurate:heldout.mask_dice_vs_fp32_min: d_device 0.0015873 <= 1.5 * 0.00119095 + 0.001
+  PASS         accurate:heldout.logits_pcc_vs_fp32_min: d_device 4.71933e-05 <= 1.5 * 0.000619378 + 1e-05
+  PASS         accurate:heldout.mean_abs_delta_dsc: d_device 0.000966858 <= 1.5 * 0.000722536 + 0.002
+  PASS         accurate:heldout.iou_pred_abs_err_vs_fp32_max: d_device 0.000687242 <= 1.5 * 0.0014897 + 0.002

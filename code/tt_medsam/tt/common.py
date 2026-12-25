@@ -42,7 +42,7 @@ def to_device(t: torch.Tensor, device, dtype=ttnn.bfloat16, layout=ttnn.TILE_LAY
 
 @dataclass(frozen=True)
 class Linear:
-    """y = x @ w + b with w stored (in, out) on device."""
+    """y = x @ w + b with w stored (in, out) on device. y keeps x's dtype."""
 
     w: ttnn.Tensor
     b: ttnn.Tensor | None
@@ -54,7 +54,7 @@ class Linear:
         return cls(to_device(weight.t(), device, dtype=dtype), b)
 
     def __call__(self, x: ttnn.Tensor, kernel_config) -> ttnn.Tensor:
-        return ttnn.linear(x, self.w, bias=self.b, compute_kernel_config=kernel_config, dtype=ttnn.bfloat16)
+        return ttnn.linear(x, self.w, bias=self.b, compute_kernel_config=kernel_config, dtype=x.dtype)
 
 
 @dataclass(frozen=True)

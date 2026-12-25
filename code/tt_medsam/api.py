@@ -241,7 +241,9 @@ class _Tt:
 
         self._ttnn = ttnn
         p = PROFILES[profile]
-        self.precision = {part: {"weights": str(pr.weights).split(".")[-1], "math_fidelity": str(pr.fidelity).split(".")[-1],
+        self.precision = {part: {"weights": str(pr.weights).split(".")[-1],
+                                 "activations": str(pr.activations).split(".")[-1],
+                                 "math_fidelity": str(pr.fidelity).split(".")[-1],
                                  "fp32_dest_acc": pr.fp32_dest_acc, "approx_exp_gelu": pr.approx}
                           for part, pr in (("encoder", p.encoder), ("decoder", p.decoder))}
         self.precision["prompt_encoder"] = "fp32 (host)"

@@ -2,7 +2,7 @@
 
 Port verdict: **FAIL**. `accurate`: 11 PASS; `fast`: 8 PASS, 3 FAIL.
 
-Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`). Scored 2026-12-15, port code at `253d9fc`.
+Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`). Scored 2026-12-15, port code at `253d9fc`, with the settings of v0.2.1 and earlier. This result stays on record; 0.3.0 changes the settings ([fresh check](#030-settings-fresh-check)).
 
 ## How the check works
 
@@ -25,9 +25,9 @@ Every reference was recomputed from scratch on the test PC, which is why the evi
 - Metrics by type: agreement: `mask_dice_vs_fp32`, `mask_dice_vs_fp32_min`; similarity: `logits_pcc_vs_fp32`, `logits_pcc_vs_fp32_min`; abs_unitless: `iou_pred_abs_err_vs_fp32`, `mean_abs_delta_dsc`, `iou_pred_abs_err_vs_fp32_max`. Each name says what is compared with fp32 (`cosine`, `pcc`: similarity, 1 is identical; `dice`, `agreement`: overlap, 1 is identical; `err`, `delta`, `nrmse`, `mm`, `deg`: an error, 0 is identical).
 - Commit hashes on this page (for example `253d9fc`) are from the development history, which is not public, so they cannot be looked up in this repository. `results.json` records the commit of the run, and `build_info.json` records the sha256 of the `code/` folder this release ships.
 
-`fast` uses bfloat8_b (bfp8) encoder weights and HiFi2 math, which are less precise than bf16 by design. A `fast` row outside the bf16 envelope keeps its FAIL; the note says whether `accurate` passes the same row.
+In the scored code, `fast` used bfloat8_b (bfp8) encoder weights and HiFi2 math, which are less precise than bf16 by design. A `fast` row outside the bf16 envelope keeps its FAIL; the note says whether `accurate` passes the same row.
 
-The Python class defaults to `fast`, which misses 3 rows of the bf16 envelope. For answers inside the envelope, pass `profile="accurate"`. The speed table measures `fast` only; `accurate` speed was not measured.
+In that code the default `fast` profile missed 3 rows of the bf16 envelope.
 
 ## `accurate` profile
 
@@ -65,6 +65,23 @@ The Python class defaults to `fast`, which misses 3 rows of the bf16 envelope. F
 | heldout | mean_abs_delta_dsc | 0.00228227 | 0.002282 | 0.0007225 | 0.003084 | PASS |  |
 | heldout | iou_pred_abs_err_vs_fp32_max | 0.00344282 | 0.003443 | 0.00149 | 0.004235 | PASS |  |
 
+## 0.3.0 settings: fresh check
+
+0.3.0 changes the `fast` image encoder to bf16 weights, HiFi3, fp32 accumulation and exact exp/GELU, runs the mask decoder of both profiles with fp32 activations, and runs the IoU head on the host in fp32 (v0.2.1 and earlier: `fast` stored bfloat8_b encoder weights and ran HiFi2 with bf16 accumulation and approximate exp/GELU, and both profiles ran the mask decoder with bf16 activations).
+
+Fresh pre-registered check, 2026-12-25, on the p150a: **PASS**. 8 slices of 8 patients that no earlier run had used, 40 v2 rows per profile: `fast` 40 PASS, `accurate` 40 PASS, no row PASS -> FAIL. The v0.1.0 settings on the same slices: `fast` 35 PASS, 5 FAIL; `accurate` 40 PASS. It is a small sample, and it does not re-score the check above: the v2 result on record stays **FAIL**. An earlier fix that changed only the `fast` encoder was checked on 8 other slices on 2026-12-24 and failed (two `iou_pred` rows of one slice); it was not released.
+
+| settings | `fast` | `accurate` | largest d / bound |
+| --- | --- | --- | --- |
+| v0.1.0 (same as 0.2.1) | 35 PASS, 5 FAIL | 40 PASS | 2.14 (`fast`) |
+| 0.3.0 | 40 PASS | 40 PASS | 0.58 (`accurate`) |
+
+The rule is the frozen v2 rule above, unchanged. The 5 FAIL rows of the old `fast` are 1 mask Dice and 4 `iou_pred`. [Pre-registration](../packaging/evidence/p150/wavefive-r7-9700x/prereg-fresh2-2026-12-25/PREREG_FRESH2_2026-12-25.md), [sample](../eval/v2/fresh2-2026-12-25/sample.json), [reference manifest](../eval/v2/fresh2-2026-12-25/reference_manifest.v2.json), [every row](../packaging/evidence/p150/wavefive-r7-9700x/prereg-fresh2-2026-12-25/results.json). The pre-registration is published verbatim: the file's sha256 is `427909d7c2707045d44c47b2121dda88456718ddbd04393f4eb277a22319efb3`, the `prereg_sha256` in `results.json`. The commit hashes in these files are from the development history.
+
+### 0.3.0 settings: the frozen check, re-run
+
+The 2026-12-15 result, **FAIL** 19/22, stays first on record. The frozen check above, re-run once on the fixed code (2026-12-26, p150a): **PASS** 22/22 (`fast` 11/11, `accurate` 11/11, largest d / bound 0.570, no row PASS -> FAIL). This is a re-measurement, not a held-out test: the rows that failed were the target of the root-cause work, so the held-out evidence is the fresh check (40/40 per profile). It ran on development commit `bd9aaf4`: the Python modules under `code/tt_medsam/` (tests aside) differ from this release's only in the version string, and the scripts that differ read the sample box from the shipped mask instead (same box and inputs, bit for bit). One deviation from the record's environment: the device process ran without the canonical CPU variables; scoring the saved device outputs again with them gave identical rows. Every row: [`RESULT.md`](../packaging/evidence/p150/wavefive-r7-9700x/g1-frozen-v2-rerun-2026-12-26/RESULT.md) and [`results.json`](../packaging/evidence/p150/wavefive-r7-9700x/g1-frozen-v2-rerun-2026-12-26/results.json).
+
 ## Evidence
 
 - [`cleanroom-v2/results.json`](../packaging/evidence/p150/wavefive-r7-9700x/cleanroom-v2/results.json)
@@ -76,7 +93,9 @@ The reference tensors themselves are not shipped; the manifest records the sha25
 
 ## Reproduce
 
-The run needs this port installed in the tt-metal Python environment and a p150a. The CPU settings below are the pre-registered ones; `results.json` records them under `host.env`. The references ran with torch `2.11.0+cpu`.
+These commands run the v2 check above with the current code, so they score the 0.3.0 settings (last re-run: 2026-12-26, above).
+
+The run needs this port installed with its `eval` extra (`pip install -e '.[eval]'`) in the tt-metal Python environment, and a p150a. The CPU settings below are the pre-registered ones; `results.json` records them under `host.env`. The references ran with torch `2.11.0+cpu`.
 
 ```bash
 export ATEN_CPU_CAPABILITY=avx2 MKL_CBWR=AVX2,STRICT ONEDNN_MAX_CPU_ISA=AVX2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8

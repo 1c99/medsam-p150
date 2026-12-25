@@ -1,4 +1,4 @@
-"""MedSAM on TTNN: encoder once per image, decoder once per box, prompt encoder on host in fp32.
+"""MedSAM on TTNN: encoder once per image, decoder once per box, prompt encoder and IoU head on host in fp32.
 
 The prompt encoder stays on host because upstream forces fp32 box coordinates (_pe_encoding) and its
 sin/cos arguments reach tens of radians, where bf16 has no precision left. It is two (2 x 128) matmuls per box.
@@ -32,8 +32,8 @@ class TtMedSAM:
         with torch.no_grad():
             pe = self.prompt_encoder
             dense = pe.no_mask_embed.weight.reshape(1, -1, 1, 1).expand(1, -1, *pe.image_embedding_size)
-            self.dense = to_device(nchw_to_tokens(dense), device)
-            self.image_pe = to_device(nchw_to_tokens(pe.get_dense_pe()), device)
+            self.dense = to_device(nchw_to_tokens(dense), device)  # summed in the encoder's dtype; the decoder casts
+            self.image_pe = to_device(nchw_to_tokens(pe.get_dense_pe()), device, dtype=profile.decoder.activations)
 
     def encode(self, image: torch.Tensor, on_stage=None) -> ttnn.Tensor:
         """(1, 3, 1024, 1024) in [0, 1] -> image embedding (1, 4096, 256) on device."""
@@ -55,9 +55,9 @@ class TtMedSAM:
         logits, ious = [], []
         for box in boxes:
             tokens = self.decoder.upload_tokens(self.sparse_prompt(box))
-            lo, iou = self.decoder(src, self.image_pe, tokens, on_stage)
+            lo, iou_token = self.decoder(src, self.image_pe, tokens, on_stage)
             logits.append(ttnn.to_torch(lo).float().reshape(1, 1, LOW_RES, LOW_RES))
-            ious.append(ttnn.to_torch(iou).float().reshape(1, -1)[:, :1])
+            ious.append(self.decoder.iou(iou_token, on_stage)[:, :1])
         return torch.cat(logits), torch.cat(ious)
 
     def __call__(self, image: torch.Tensor, boxes: torch.Tensor) -> torch.Tensor:

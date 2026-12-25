@@ -272,6 +272,8 @@ class ImageEncoder:
 
     @classmethod
     def from_torch(cls, enc: ImageEncoderViT, device, prec: Precision) -> "ImageEncoder":
+        if prec.activations != ttnn.bfloat16:
+            raise ValueError(f"the encoder runs bfloat16 activations only, not {prec.activations}")
         w = prec.weights
         return cls(
             PatchEmbed.from_torch(enc, device, w),

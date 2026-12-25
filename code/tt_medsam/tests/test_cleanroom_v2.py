@@ -34,3 +34,18 @@ def test_a_reference_against_itself_is_at_distance_zero():
             if kind == port.gates_v2.OUT_OF_ENVELOPE:
                 continue
             assert port.gates_v2._DISTANCE[kind](m[metric]) == pytest.approx(0.0, abs=1e-12), (split, metric, m[metric])
+
+
+def test_the_sample_split_needs_no_reference_json(tmp_path, monkeypatch):
+    """The sample's two boxes come from its shipped mask, and are the ones the recorded run used."""
+    for name in ("spleen_10_z026.png", "spleen_10_z026.gt.png"):
+        (tmp_path / name).write_bytes((port.SAMPLES / name).read_bytes())
+    monkeypatch.setattr(port, "SAMPLES", tmp_path)
+    recorded = json.loads((ROOT / "eval" / "v2" / "reference_manifest.v2.json").read_text())["inputs"]["sample"]
+    missing = None
+    try:
+        got = port.load_split("sample").describe()
+    except FileNotFoundError as e:   # asserted outside: conftest.py skips on a missing reference.json
+        missing = Path(e.filename).name
+    assert missing is None, f"the sample split reads {missing}, which is not in the release"
+    assert json.loads(json.dumps(got)) == recorded

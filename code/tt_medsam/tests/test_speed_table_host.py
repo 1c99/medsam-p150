@@ -296,3 +296,24 @@ def test_a_traced_end_to_end_row_renders_as_traced(st, row):
     line = [ln for ln in st.render([record(st, row, "p150", [190.0], traced=True)], "fast").splitlines()
             if st.ROWS[row].label in ln][0]
     assert "190.0 ms" in line and ", traced, p150" in line
+
+
+@pytest.mark.parametrize("script", ["speed_table", "bench"])
+def test_the_scripts_need_no_reference_json(script, monkeypatch):
+    """Their sample box comes from the shipped mask, and is the one the recorded accuracy check used."""
+    path = REPO / "code" / "scripts" / f"{script}.py"
+    spec = importlib.util.spec_from_file_location(f"medsam_{script}_box", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    recorded = json.loads((REPO / "eval" / "v2" / "reference_manifest.v2.json").read_text())["inputs"]["sample"]
+    missing = None
+    try:
+        if script == "bench":   # main() up to the end of the host stages: no model, no device
+            monkeypatch.setattr("sys.argv", ["bench.py", "--host-only", "--iters", "1"])
+            assert mod.main() == 0
+        ref, image_path = mod.sample()
+    except FileNotFoundError as e:   # asserted outside: conftest.py skips on a missing reference.json
+        missing = Path(e.filename).name
+    assert missing is None, f"{script}.py reads {missing}, which is not in the release"
+    assert ref["box_xyxy"] == recorded["items"][0]["boxes_xyxy"][0]
+    assert (ref["height"], ref["width"], image_path.name) == (512, 512, "spleen_10_z026.png")

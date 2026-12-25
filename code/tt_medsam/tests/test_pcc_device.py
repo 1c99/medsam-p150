@@ -49,7 +49,8 @@ def check(profile: str, stage: str, got_tt, *, residual_in: torch.Tensor | None 
     """Compare a device tensor to the golden; for encoder blocks also the residual branch (output - input),
     because the identity path keeps the block output's PCC high even when attention is wrong."""
     want = load_golden(SAMPLE, stage)
-    got = to_golden_layout(stage, ttnn.to_torch(got_tt), tuple(want.shape))
+    got = got_tt if isinstance(got_tt, torch.Tensor) else ttnn.to_torch(got_tt)  # the IoU head runs on the host
+    got = to_golden_layout(stage, got, tuple(want.shape))
     row = {"stage": agreement(got, want).as_dict()}
     if residual_in is not None:
         row["delta"] = agreement(got - residual_in, want - residual_in).as_dict()

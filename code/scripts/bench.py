@@ -21,7 +21,8 @@ from pathlib import Path
 
 import numpy as np
 
-SAMPLE = Path(__file__).resolve().parents[1] / "tt_medsam" / "samples" / "spleen_10_z026.reference.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sample_box import sample  # noqa: E402
 
 
 def stats(values):
@@ -77,8 +78,7 @@ def main():
     ap.add_argument("--tag", default="", help="free-form marker on the command line, to find this process (not used)")
     ap.add_argument("--out")
     a = ap.parse_args()
-    ref = json.loads(SAMPLE.read_text())
-    image_path = SAMPLE.parent / ref["input"]
+    ref, image_path = sample()
     simulator = bool(os.environ.get("TT_METAL_SIMULATOR")) and not a.host_only and a.backend == "tt"
     if simulator:
         print("simulator: timings are not hardware latency", flush=True)

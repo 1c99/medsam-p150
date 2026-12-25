@@ -107,7 +107,8 @@ def trace_encoder(model) -> Traced:
 
 def trace_decoder(model, embedding) -> Traced:
     """One decoder pass against ``embedding`` (a device tensor that stays allocated, for example the encoder trace
-    output); the input is the (1, 7, 256) token tensor from host_tokens."""
+    output); the input is the (1, 7, 256) token tensor from host_tokens, the outputs the decoder's (logits, IoU
+    token). The host IoU head (MaskDecoder.iou) is outside the trace."""
     import torch
     import ttnn
 
@@ -131,4 +132,4 @@ def host_tokens(model, box):
     import ttnn
 
     t = torch.cat([model.decoder.output_tokens[None], model.sparse_prompt(box).float()], dim=1)
-    return ttnn.from_torch(t.contiguous(), dtype=ttnn.bfloat16, layout=ttnn.TILE_LAYOUT)
+    return ttnn.from_torch(t.contiguous(), dtype=model.decoder.prec.activations, layout=ttnn.TILE_LAYOUT)

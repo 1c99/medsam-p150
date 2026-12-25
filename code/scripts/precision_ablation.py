@@ -1,5 +1,5 @@
-"""Which encoder knob costs the fast profile its accuracy: run one block (fed its fp32 golden input) under
-single-knob variants between the fast and accurate encoder Precision, and report PCC / NRMSE per variant.
+"""Which encoder knob cost the v0.1.0 fast profile its accuracy: run one block (fed its fp32 golden input) under
+single-knob variants between that setting and the accurate encoder Precision, and report PCC / NRMSE per variant.
 
   code/scripts/sim.sh code/scripts/precision_ablation.py --block 0 --variants bf16_hifi2,bfp8_hifi4
 """
@@ -15,10 +15,11 @@ import ttnn
 from tt_medsam.reference.model import MedSAMReference
 from tt_medsam.tt.common import open_device, to_device
 from tt_medsam.tt.encoder import WINDOWED, GLOBAL, AttentionConstants, Block
-from tt_medsam.tt.profiles import PROFILES
+from tt_medsam.tt.profiles import PROFILES, Precision
 from tt_medsam.tt.stages import agreement, load_golden
 
-FAST = PROFILES["fast"].encoder
+# Pinned: the committed eval/sim/ablation_*.json decompose the v0.1.0 fast encoder, not the current one.
+FAST = Precision(ttnn.bfloat8_b, ttnn.MathFidelity.HiFi2, fp32_dest_acc=False, approx=True)
 VARIANTS = {
     "fast": FAST,
     "accurate": PROFILES["accurate"].encoder,
