@@ -29,7 +29,7 @@ MedSAM box-prompted medical image segmentation running on one Tenstorrent Blackh
 
 Source: [`p150_fast.jsonl`](packaging/evidence/p150/wavefive-r7-9700x/p150_fast.jsonl) in [`packaging/evidence/p150/wavefive-r7-9700x/`](https://github.com/1c99/medsam-p150/tree/main/packaging/evidence/p150/wavefive-r7-9700x/).
 
-Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a** (it runs; accuracy is in [Accuracy](#accuracy)).
+Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Status: **Runs on p150a** (it runs; accuracy is in [Accuracy](#accuracy)).
 
 Every speed row and how it was measured: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
@@ -76,7 +76,7 @@ The p150a computes in lower precision than an fp32 CPU, so its answer differs a 
 | `accurate` | 11 | 11 | 0 | 0 | 0 | 0 |
 | `fast` | 11 | 8 | 3 | 0 | 0 | 0 |
 
-Port verdict: **FAIL** (one failed row makes the port FAIL). Scored on 2026-12-15 on the WAVEFIVE p150a, code at `253d9fc`.
+Port verdict: **FAIL** (one failed row makes the port FAIL). Scored on 2026-12-15 on the test PC's p150a, code at `253d9fc`.
 
 Rows that did not pass:
 

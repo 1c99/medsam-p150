@@ -139,7 +139,7 @@ card:
 
     Any other field is refused with a 422.
 
-    Response for the sample slice from the fp32 CPU reference (`cpu_fp32` backend). On the p150a of the WAVEFIVE
+    Response for the sample slice from the fp32 CPU reference (`cpu_fp32` backend). On the p150a of the
     test PC the `tt` backend returned iou_pred 0.4609 (`fast`) and 0.4629 (`accurate`) and masks of 2575 and 2558
     pixels (`packaging/evidence/p150/wavefive-r7-9700x/server_fast.smoke.json` and `server_accurate.smoke.json` of
     release v0.1.0):
@@ -174,11 +174,11 @@ card:
     The shipped sample slice with its box prompt (green) and the mask (red) from this package's fp32 CPU reference
     backend (`cpu_fp32`). Attributions: [`media/ATTRIBUTION.md`](media/ATTRIBUTION.md).
   performance: |
-    Accuracy check v2 on the WAVEFIVE p150a, scored 2026-12-15: port verdict FAIL; `accurate` 11 PASS; `fast` 8 PASS, 3 FAIL. It measures agreement with the same model in fp32 on a CPU, not clinical accuracy. Every row with its numbers: https://github.com/1c99/medsam-p150/blob/main/docs/ACCURACY.md
+    Accuracy check v2 on the test PC's p150a, scored 2026-12-15: port verdict FAIL; `accurate` 11 PASS; `fast` 8 PASS, 3 FAIL. It measures agreement with the same model in fp32 on a CPU, not clinical accuracy. Every row with its numbers: https://github.com/1c99/medsam-p150/blob/main/docs/ACCURACY.md
 
     ### Speed on a p150
 
-    Measured on one p150a in the WAVEFIVE test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence in `packaging/evidence/p150/wavefive-r7-9700x/`; `docs/PERFORMANCE.md` has every speed row and how it was measured.
+    Measured on one p150a in the test PC (AMD Ryzen 7 9700X, 64 GB DDR5, PCIe Gen5 x16, Ubuntu 24.04.5, tt-metal v0.81.0-rc1 `18b718f8`), batch 1 unless stated. Each number is read from the evidence in `packaging/evidence/p150/wavefive-r7-9700x/`; `docs/PERFORMANCE.md` has every speed row and how it was measured.
 
     - Image encoder, device trace replay (p50, N=50): 112.4 ms (`fast`)
     - Mask decoder per box, device trace replay (p50, N=50): 4.9 ms (`fast`)

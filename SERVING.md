@@ -51,7 +51,7 @@ MEDSAM_PROFILE=fast python -m uvicorn --host 0.0.0.0 --port 20000 --lifespan on 
 python code/tt_medsam/server/smoke_test.py --url http://127.0.0.1:20000 --manifest tt-model.yaml --expect-backend tt
 ```
 
-Served on the p150a of the WAVEFIVE test PC; speed in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+Served on the p150a of the test PC; speed in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## 2. Package, serve, push
 
