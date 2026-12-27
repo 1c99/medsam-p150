@@ -94,13 +94,25 @@ verify:
 card:
   # The published README.md is generated from this block by `tt-model package` (render_model_card).
   # Every number in performance and limitations is listed in packaging/CARD_SOURCES.md (not shipped).
-  attribution: >-
-    Derived from [Aniketg6/Fine-Tuned-MedSAM](https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM), a third-party
-    byte-identical copy of the official MedSAM ViT-B checkpoint `medsam_vit_b.pth` that the
-    [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM) authors distribute on Google Drive (file id
-    `1UAmWL88roYR7wKlnApw5Bcuzf2iQgk6_`, sha256 `34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74`),
-    by Jun Ma, Yuting He, Feifei Li, Lin Han, Chenyu You and Bo Wang, unmodified weights. Paper: Ma et al., "Segment
-    anything in medical images", Nature Communications 15, 654 (2024),
+  attribution: |-
+    **Research use only. Not a medical device. Not for diagnosis or treatment.**
+
+    **Weights: the MedSAM authors permit research use only. Apache-2.0 covers the port code only, not the weights.**
+
+    Official source of the weights: the MedSAM ViT-B checkpoint `medsam_vit_b.pth` by Jun Ma, Yuting He, Feifei Li,
+    Lin Han, Chenyu You and Bo Wang ([bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM)), in the authors'
+    [model checkpoint folder](https://drive.google.com/drive/folders/1ETWmi4AiniJeWOt6HAsYgTjYv_fkgzoN) on Google Drive
+    (file id `1UAmWL88roYR7wKlnApw5Bcuzf2iQgk6_`, sha256
+    `34b34b78c1d18cb8c6bf84cf9c00e135d6d6c965699f3c0e31ef1bc9dcb5be74`). The readme in that folder says: "Please note
+    that the models can only be used for research purpose."
+
+    Fallback copy: because the package format accepts only a Hugging Face repo, this package downloads a third-party
+    byte-identical copy, [Aniketg6/Fine-Tuned-MedSAM](https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM) at commit
+    `674b6d7927359beb26a5aa51f76d580a9c35720a`. The app checks the official sha256 on every load, and
+    `MEDSAM_WEIGHTS_DIR` takes the official file instead. The Apache-2.0 tag on that copy is its own claim; the
+    authors' terms still apply. The weights are unmodified.
+
+    Paper: Ma et al., "Segment anything in medical images", Nature Communications 15, 654 (2024),
     [arXiv:2304.12306](https://arxiv.org/abs/2304.12306). See the original repository for training and evaluation
     details.
   description: >-
@@ -202,7 +214,7 @@ card:
     - Only CT slices were compared with fp32 on the p150a. Other modalities run the same code path, untested.
     - The 0.3.0 precision settings have held-out evidence against fp32 on 8 CT slices only; the recorded v2 result (FAIL) is for the earlier settings.
   licensing: |
-    - Weights: the MedSAM ViT-B checkpoint by bowang-lab, through [Aniketg6/Fine-Tuned-MedSAM](https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM) at commit `674b6d7927359beb26a5aa51f76d580a9c35720a`, which states Apache-2.0. The authors' Google Drive folder that distributes the official file says the models can only be used for research purposes. Downloaded at serve time and checked against the official sha256, not redistributed here.
+    - Weights: the MedSAM ViT-B checkpoint by bowang-lab. Official source: the authors' Google Drive [model checkpoint folder](https://drive.google.com/drive/folders/1ETWmi4AiniJeWOt6HAsYgTjYv_fkgzoN), which says the models can only be used for research purposes. Fallback, used by this package: a byte-identical third-party copy, [Aniketg6/Fine-Tuned-MedSAM](https://huggingface.co/Aniketg6/Fine-Tuned-MedSAM) at commit `674b6d7927359beb26a5aa51f76d580a9c35720a`, which states Apache-2.0. Downloaded at serve time and checked against the official sha256, not redistributed here.
     - Upstream code: `code/tt_medsam/reference/segment_anything/` is vendored from [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM) at `d71e8a1` (Meta's Segment Anything modelling code), Apache-2.0; its licence is in that directory. The pre- and post-processing in `code/tt_medsam/host/` follows the same repository. The TTNN mask decoder follows the structure of `models/demos/vision/segmentation/sam2/tt/tt_mask_decoder.py` from [tenstorrent/tt-metal PR #50802](https://github.com/tenstorrent/tt-metal/pull/50802), which was closed without being merged (commit `eyonce/tt-metal@718b462c`); those files are Apache-2.0 (SPDX headers). That code is not part of tt-metal at `18b718f8`.
     - Port and serving code (`code/`): Apache-2.0.
     - tt-metal: v0.81.0-rc1 (`18b718f8cc9c9f15ecec754e28489d1dc915dd81`), Apache-2.0, unmodified.
@@ -213,6 +225,7 @@ card:
     - [1c99/totalsegmentator-p150](https://huggingface.co/1c99/totalsegmentator-p150): TotalSegmentator CT and MR segmentation on the p150.
   license:
     id: apache-2.0
+    name: "apache-2.0 (port code only); weights: MedSAM authors, research use only"
   pipeline_tag: "image-segmentation"
   base_model:
     - "Aniketg6/Fine-Tuned-MedSAM"
