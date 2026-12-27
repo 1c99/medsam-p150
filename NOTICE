@@ -39,3 +39,39 @@ Data
   dataset. All of these files carry CC-BY-SA 4.0 (ShareAlike), not the Apache-2.0 code licence. Sources, changes and
   checksums: code/tt_medsam/samples/README.md and media/ATTRIBUTION.md. The repository holds no patient data beyond
   these public, de-identified dataset images.
+
+Adapted code and upstream NOTICE files (Apache-2.0 section 4(d))
+
+Files here that are adapted from another project, each with the original's own copyright line:
+
+  code/tt_medsam/_vendor/tt_med_common/vit.py: from tt-metal models/experimental/depth_anything_v2/tt/model_def.py: "SPDX-FileCopyrightText: © 2025 Tenstorrent AI ULC"
+  code/tt_medsam/tt/decoder.py: from tt-metal PR #50802 (commit 718b462c, not merged) models/demos/vision/segmentation/sam2/tt/tt_mask_decoder.py: "SPDX-FileCopyrightText: (c) 2025 Tenstorrent AI U.S. Corp., for the TTNN port. Reference code © Meta Platforms, Inc. (Apache-2.0)."
+  code/tt_medsam/tt/encoder.py: from MedSAM (d71e8a1) segment_anything/modeling/image_encoder.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/reference/relpos_sdpa.py: from MedSAM (d71e8a1) segment_anything/modeling/image_encoder.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/reference/segment_anything/modeling/__init__.py: from MedSAM (d71e8a1) segment_anything/modeling/__init__.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/reference/segment_anything/modeling/common.py: from MedSAM (d71e8a1) segment_anything/modeling/common.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/reference/segment_anything/modeling/image_encoder.py: from MedSAM (d71e8a1) segment_anything/modeling/image_encoder.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/reference/segment_anything/modeling/mask_decoder.py: from MedSAM (d71e8a1) segment_anything/modeling/mask_decoder.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/reference/segment_anything/modeling/prompt_encoder.py: from MedSAM (d71e8a1) segment_anything/modeling/prompt_encoder.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/reference/segment_anything/modeling/sam.py: from MedSAM (d71e8a1) segment_anything/modeling/sam.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/reference/segment_anything/modeling/transformer.py: from MedSAM (d71e8a1) segment_anything/modeling/transformer.py: "Copyright (c) Meta Platforms, Inc. and affiliates."
+  code/tt_medsam/host/preprocess.py: from MedSAM (d71e8a1) pre_CT_MR.py: the original carries no copyright line; MedSAM (d71e8a1) MedSAM_Inference.py: the original carries no copyright line; MedSAM (d71e8a1) comparisons/SAM/infer_SAM_2D_npz.py: the original carries no copyright line
+  code/tt_medsam/host/postprocess.py: from MedSAM (d71e8a1) MedSAM_Inference.py: the original carries no copyright line
+
+tt-metal's NOTICE (18b718f8):
+
+  Copyright 2026 Tenstorrent USA, Inc.
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+
+The rest of tt-metal's NOTICE covers LLVM-derived files and third-party build dependencies that this repository does not include.
