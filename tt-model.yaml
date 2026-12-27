@@ -224,8 +224,9 @@ card:
     - [1c99/rad-dino-p150](https://huggingface.co/1c99/rad-dino-p150): RAD-DINO chest X-ray image encoder on the p150.
     - [1c99/totalsegmentator-p150](https://huggingface.co/1c99/totalsegmentator-p150): TotalSegmentator CT and MR segmentation on the p150.
   license:
-    id: apache-2.0
-    name: "apache-2.0 (port code only); weights: MedSAM authors, research use only"
+    id: other
+    name: "MedSAM weights: research use only (port code Apache-2.0)"
+    link: "https://drive.google.com/drive/folders/1ETWmi4AiniJeWOt6HAsYgTjYv_fkgzoN"
   pipeline_tag: "image-segmentation"
   base_model:
     - "Aniketg6/Fine-Tuned-MedSAM"
