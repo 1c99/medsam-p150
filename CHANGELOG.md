@@ -6,6 +6,16 @@ All notable changes to medsam-p150 are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- 2026-12-27: `docs/ENGINEERING.md`, what changed up to 0.3.0 and why. No code change.
+  - Accuracy: the first verdict of check v2 is **FAIL** 19/22 (2026-12-15). Fixes: a higher-precision `fast` encoder; fp32 decoder
+    activations and an fp32 IoU head on the host in both profiles. An encoder-only fix failed its fresh check first
+    (2026-12-24). Fresh check of the released settings (2026-12-25, 8 slices): 40/40 rows per profile. Re-measured on the fixed
+    code with the original frozen check (2026-12-26): PASS 22/22, not a held-out test.
+  - Speed: 0.3.0 is slower than 0.2.1. Served `POST /predict`, one box, p50: 173.5 to 181.5 ms (`fast`), 180.7 to 183.2 ms
+    (`accurate`).
+
 ## [0.3.0] - 2026-12-26
 
 Outputs of both profiles change: logits, masks and `iou_pred` are no longer the 0.2.1 ones.
