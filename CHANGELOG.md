@@ -6,13 +6,9 @@ All notable changes to medsam-p150 are listed here. The format follows
 
 ## [Unreleased]
 
-### Changed
-
-- docs: NOTICE now carries tt-metal's NOTICE lines and the adapted files' copyright lines (Apache-2.0 section
-  4(d)).
-
 ### Added
 
+- docs: NOTICE now carries tt-metal's NOTICE lines and the adapted files' copyright lines (Apache-2.0 section 4(d)).
 - 2026-12-27: `docs/ENGINEERING.md`, what changed up to 0.3.0 and why. No code change.
   - Accuracy: the first verdict of check v2 is **FAIL** 19/22 (2026-12-15). Fixes: a higher-precision `fast` encoder; fp32 decoder
     activations and an fp32 IoU head on the host in both profiles. An encoder-only fix failed its fresh check first
