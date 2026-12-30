@@ -38,7 +38,7 @@ Source: [`p150_fast.jsonl`](../packaging/evidence/p150/wavefive-r7-9700x/p150_fa
 
 ### Notes
 
-- `code/scripts/speed_table.py` measured every row. The file holds two runs; the rows above are the second. The first ran under unrelated host load (`speed_fast_contended.log`).
+- `code/scripts/speed_table.py` measured every row. The file holds two runs; the rows above are the second. The first ran under unrelated host load (`speed_fast_contended.log`, in release v0.1.0).
 - Where the Python call goes, step by step: `code/scripts/host_breakdown.py`, recorded in `p150_fast_breakdown.jsonl`.
 - In this run `fast` stored the encoder weights in bfloat8_b and ran its matmuls at HiFi2 with bf16 accumulation and approximate exp and GELU, `accurate` stored bf16 weights and ran HiFi4 with fp32 accumulation and exact exp and GELU, both ran the mask decoder in bf16 at HiFi4 with fp32 accumulation, and the box prompt encoder ran on the host in fp32.
 - The current settings are in `code/tt_medsam/tt/profiles.py`.

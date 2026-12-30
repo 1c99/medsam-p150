@@ -6,6 +6,26 @@ All notable changes to medsam-p150 are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-31
+
+### Fixed
+
+- `SERVING.md` now says how to create the sample reference file that the smoke test, some scripts and some tests read
+  and this release does not ship.
+- `docs/ACCURACY.md`: the reproduce section now says to fetch the MSD spleen data first.
+- `docs/VALIDATION.md` said host tests that need unshipped files are skipped. One, `test_predict_equals_python_api`,
+  fails with `IndexError` when `MEDSAM_WEIGHTS_DIR` is set and the reference files do not exist.
+- `SERVING.md`, `patches/README.md` and `docs/PERFORMANCE.md` pointed to development logs that are not in this
+  repository; they now say so or name release v0.1.0.
+- README: the serve command opens the card unless `MEDSAM_BACKEND=cpu_fp32` is set.
+- `NOTICE` and the model card said or implied that the `.reference.json` files are in the release. They are not.
+- The model card's quickstart downloaded its sample slice from a Hugging Face repository that is not public. It now uses
+  the file of this tag on GitHub.
+
+### Changed
+
+- `__version__` is 0.3.2, equal to the release tag. It is the only file under `code/` that changes.
+
 ## [0.3.1] - 2026-12-31
 
 ### Changed

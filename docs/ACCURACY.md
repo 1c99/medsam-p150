@@ -97,6 +97,8 @@ These commands run the v2 check above with the current code, so they score the 0
 
 The run needs this port installed with its `eval` extra (`pip install -e '.[eval]'`) in the tt-metal Python environment, and a p150a. The CPU settings below are the pre-registered ones; `results.json` records them under `host.env`. The references ran with torch `2.11.0+cpu`.
 
+The `gate` and `heldout` splits read MSD Task09_Spleen (about 1.5 GB; its licence is in `NOTICE`): fetch it first with `bash code/scripts/fetch_samples.sh`, then `export MEDSAM_DATA=$HOME/.cache/tt_medsam/samples` and `export MEDSAM_WEIGHTS_DIR=<dir with medsam_vit_b.pth>`. These commands do not need the sample reference file. `refs` stops unless the host matches the settings (x86 AVX2, the torch above). `refs` overwrites the committed reference manifest, and `device` and `score` overwrite the committed `results.json`; `git diff` shows what changed against the committed copies.
+
 ```bash
 export ATEN_CPU_CAPABILITY=avx2 MKL_CBWR=AVX2,STRICT ONEDNN_MAX_CPU_ISA=AVX2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8
 python code/scripts/cleanroom_v2.py refs     # fp32 and bf16 CPU references and their manifest

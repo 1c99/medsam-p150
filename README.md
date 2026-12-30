@@ -58,7 +58,7 @@ with MedSAM.from_pretrained(backend="cpu_fp32") as model:   # backend="tt" on a 
 print(out.to_dict()["masks"][0]["area_px"])
 ```
 
-**Serve.**
+**Serve.** On a p150a; on a CPU host, put `MEDSAM_BACKEND=cpu_fp32` in front.
 
 ```bash
 MEDSAM_PROFILE=fast python -m uvicorn --host 127.0.0.1 --port 20000 --lifespan on tt_medsam.server.app:app

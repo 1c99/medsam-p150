@@ -76,7 +76,8 @@ Data
   Medical Segmentation Decathlon Task09_Spleen (data provider: Memorial Sloan Kettering Cancer Center; Antonelli et
   al., "The Medical Segmentation Decathlon", Nature Communications 13, 4128, 2022; Simpson et al., arXiv:1902.09063),
   CC-BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They were windowed to 8 bits; the .reference.json
-  files next to them are this package's fp32 CPU outputs on them. The renders in media/ are derivatives of the same
+  files that code/scripts/make_goldens.py writes next to them (not part of this release) are this package's fp32 CPU
+  outputs on them. The renders in media/ are derivatives of the same
   dataset. All of these files carry CC-BY-SA 4.0 (ShareAlike), not the Apache-2.0 code licence. Sources, changes and
   checksums: code/tt_medsam/samples/README.md and media/ATTRIBUTION.md. The repository holds no patient data beyond
   these public, de-identified dataset images.

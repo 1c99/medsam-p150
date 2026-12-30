@@ -7,6 +7,6 @@ tt-metal. It has run on the ttsim simulator (v1.12.1) and on a p150a.
 The device is opened with worker dispatch by default (`MEDSAM_DISPATCH=auto`, an 11 x 10 Tensix grid;
 `code/tt_medsam/tt/common.py` `open_device`), because stock tt-metal `18b718f8` does not open a p150 with Ethernet
 dispatch and the pinned tree has no Blackhole ETH-dispatch patch. `MEDSAM_DISPATCH=eth` gives the 12 x 10 grid that
-the ttsim runs used (`eval/sim/logs/dispatch_probe.log`). The port uses interleaved DRAM tensors and default program configs; on
+the ttsim runs used (development log `eval/sim/logs/dispatch_probe.log`, not in this repository). The port uses interleaved DRAM tensors and default program configs; on
 ttsim, encoder block 0 and the neck gave identical agreement values on both grids
-(`eval/sim/logs/fix1027_j2_worker.log`).
+(development log `eval/sim/logs/fix1027_j2_worker.log`, not in this repository).

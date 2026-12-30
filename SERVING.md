@@ -16,6 +16,22 @@
 
 ## 1. Run on the host
 
+### Sample reference files (not in this release)
+
+The smoke test, `code/scripts/host_breakdown.py`, `code/scripts/make_demo.py`, `test_e2e_device.py` and part of
+`test_api_host.py` read `code/tt_medsam/samples/spleen_10_z026.reference.json`, which this release does not ship. Create
+it once from the Medical Segmentation Decathlon data and the pinned checkpoint (sha256 in the table above):
+
+```bash
+pip install -e '.[server,test,eval]'
+bash code/scripts/fetch_samples.sh   # MSD Task09_Spleen (CC-BY-SA 4.0), about 1.5 GB download
+export MEDSAM_DATA=$HOME/.cache/tt_medsam/samples MEDSAM_CKPT=<dir with medsam_vit_b.pth>/medsam_vit_b.pth
+python code/scripts/make_goldens.py --out $HOME/.cache/tt_medsam/goldens --samples-out $HOME/.cache/tt_medsam/references
+cp $HOME/.cache/tt_medsam/references/*.reference.json code/tt_medsam/samples/
+```
+
+The copies are untracked files under `code/`; remove them before packaging.
+
 ### Mac or any CPU host, `cpu_fp32` backend (run)
 
 ```bash
@@ -27,7 +43,7 @@ S=$!; python code/tt_medsam/server/smoke_test.py --url http://127.0.0.1:20000 --
 ```
 
 Without `MEDSAM_WEIGHTS_DIR` the weights come from the HF snapshot at the pinned revision. The smoke test compares the
-server's mask with the sample's fp32 reference.
+server's mask with the sample's fp32 reference (above).
 
 ### ttsim, `tt` backend (run)
 
@@ -107,8 +123,8 @@ server's `decode`, `lock_wait` (time queued for the device), `model_call`, `tota
 
 Other routes: `GET /` (route list), `GET /health` and `GET /v1/health` (always 200: `status` ok / starting / error,
 `backend`, `profile`, `device`, `error`), `GET /info` (backend, profile, precision table, weights, device, mesh shape,
-boot and warm-up time, and `simulator`: true when the tt backend runs under `TT_METAL_SIMULATOR`; the committed
-`packaging/evidence/fin1027/*.info.json` predate this field), `GET /v1/models` (a stub; not a chat API).
+boot and warm-up time, and `simulator`: true when the tt backend runs under `TT_METAL_SIMULATOR`; the
+development run records under `packaging/evidence/fin1027/`, which are not in this repository, predate this field), `GET /v1/models` (a stub; not a chat API).
 
 Errors: 400 for bad base64, an undecodable image or one that is not PNG or JPEG, an image that is not 8-bit (16-bit or float modes), an image over `MEDSAM_MAX_PIXELS`, a bad box or more than `MEDSAM_MAX_BOXES` boxes; 413 for a body over `MEDSAM_MAX_BODY_MB` (counted as it arrives, chunked or not); 422 for a schema error (unknown or missing field);
 503 while starting; 500 for an inference failure (a non-finite output names the tensor).
@@ -126,7 +142,7 @@ Environment read by the app:
 | `MEDSAM_MAX_BOXES` | `16` | boxes per request; the decoder runs once per box under the device lock |
 | `HF_MODEL` | `Aniketg6/Fine-Tuned-MedSAM` | weights repo |
 | `TT_MODEL_WEIGHTS_REVISION`, then `TT_WEIGHTS_REVISION` | the pin | weights commit |
-| `MEDSAM_DISPATCH` | `auto` | `auto`, `eth` or `worker` dispatch cores. `auto` opens `worker`: stock tt-metal `18b718f8` does not open a p150 with ETH dispatch (`No core coordinate found at location: (0, 12, ETH, LOGICAL)`), and the p150a runs used worker dispatch (11 x 10 grid; `packaging/evidence/p150/wavefive-r7-9700x/server_fast.info.json`, variable unset). Every recorded ttsim model run used `eth` cores, except the `worker` fallback check below, and every ttsim run used slow dispatch mode (`TT_METAL_SLOW_DISPATCH_MODE=1`). The dispatch probe opened the device both ways (`eval/sim/logs/dispatch_probe.log`: ETH 12x10, WORKER 11x10). On ttsim `worker` gives an 11 x 10 grid, and encoder block 0 and the neck gave the same agreement values as with `eth` (`eval/sim/logs/fix1027_j2_worker.log`). `/info` `device.dispatch` and `device.grid` report what was opened |
+| `MEDSAM_DISPATCH` | `auto` | `auto`, `eth` or `worker` dispatch cores. `auto` opens `worker`: stock tt-metal `18b718f8` does not open a p150 with ETH dispatch (`No core coordinate found at location: (0, 12, ETH, LOGICAL)`), and the p150a runs used worker dispatch (11 x 10 grid; `packaging/evidence/p150/wavefive-r7-9700x/server_fast.info.json` of release v0.1.0, variable unset). Every recorded ttsim model run used `eth` cores, except the `worker` fallback check below, and every ttsim run used slow dispatch mode (`TT_METAL_SLOW_DISPATCH_MODE=1`). The dispatch probe opened the device both ways (ETH 12x10, WORKER 11x10; development log `eval/sim/logs/dispatch_probe.log`, not in this repository). On ttsim `worker` gives an 11 x 10 grid, and encoder block 0 and the neck gave the same agreement values as with `eth` (development log `eval/sim/logs/fix1027_j2_worker.log`, not in this repository). `/info` `device.dispatch` and `device.grid` report what was opened |
 | `TT_DEVICE_ID` | `0` | chip |
 | `TT_MESH_SHAPE` | `1x1` | anything else is refused at startup |
 

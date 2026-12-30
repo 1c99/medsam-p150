@@ -137,7 +137,7 @@ card:
     Send the CT slice shipped in this repo with its spleen box to `/predict`, on the port the server reported:
 
     ```bash
-    curl -sLO https://huggingface.co/1c99/medsam-p150/resolve/main/code/tt_medsam/samples/spleen_10_z026.png
+    curl -sLO https://raw.githubusercontent.com/1c99/medsam-p150/v0.3.2/code/tt_medsam/samples/spleen_10_z026.png
     printf '{"image": "%s", "boxes": [[77, 186, 140.5, 292.5]]}' "$(base64 < spleen_10_z026.png | tr -d '\n')" > req.json
     curl -s localhost:20000/predict -H 'Content-Type: application/json' -d @req.json
     ```
@@ -218,7 +218,7 @@ card:
     - Upstream code: `code/tt_medsam/reference/segment_anything/` is vendored from [bowang-lab/MedSAM](https://github.com/bowang-lab/MedSAM) at `d71e8a1` (Meta's Segment Anything modelling code), Apache-2.0; its licence is in that directory. The pre- and post-processing in `code/tt_medsam/host/` follows the same repository. The TTNN mask decoder follows the structure of `models/demos/vision/segmentation/sam2/tt/tt_mask_decoder.py` from [tenstorrent/tt-metal PR #50802](https://github.com/tenstorrent/tt-metal/pull/50802), which was closed without being merged (commit `eyonce/tt-metal@718b462c`); those files are Apache-2.0 (SPDX headers). That code is not part of tt-metal at `18b718f8`.
     - Port and serving code (`code/`): Apache-2.0.
     - tt-metal: v0.81.0-rc1 (`18b718f8cc9c9f15ecec754e28489d1dc915dd81`), Apache-2.0, unmodified.
-    - Samples: `code/tt_medsam/samples/` holds two axial CT slices and their spleen masks from the Medical Segmentation Decathlon Task09_Spleen (Memorial Sloan Kettering Cancer Center), CC-BY-SA 4.0, windowed to 8 bits; the `.reference.json` files are fp32 CPU outputs on them under the same licence. Details in `code/tt_medsam/samples/README.md`.
+    - Samples: `code/tt_medsam/samples/` holds two axial CT slices and their spleen masks from the Medical Segmentation Decathlon Task09_Spleen (Memorial Sloan Kettering Cancer Center), CC-BY-SA 4.0, windowed to 8 bits; the `.reference.json` files that `code/scripts/make_goldens.py` writes (not in this release) are fp32 CPU outputs on them under the same licence. Details in `code/tt_medsam/samples/README.md`.
     - Media: see [`media/ATTRIBUTION.md`](media/ATTRIBUTION.md).
   related: |
     - [1c99/rad-dino-p150](https://huggingface.co/1c99/rad-dino-p150): RAD-DINO chest X-ray image encoder on the p150.
