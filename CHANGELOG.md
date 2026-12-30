@@ -6,6 +6,13 @@ All notable changes to medsam-p150 are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
+### Changed
+
+- NOTICE names the sources the vendored Segment Anything code cites (detectron2, ConvNeXt, MaskFormer) and
+  carries ConvNeXt's MIT notice. No model or runtime code, number, gate or verdict changed.
+
 ### Added
 
 - docs: NOTICE now carries tt-metal's NOTICE lines and the adapted files' copyright lines (Apache-2.0 section 4(d)).

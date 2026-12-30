@@ -30,6 +30,47 @@ Third-party code used or followed
   tt-metal / TTNN v0.81.0-rc1 (18b718f8cc9c9f15ecec754e28489d1dc915dd81), Tenstorrent, Apache-2.0, unmodified.
   tt-med-common (code/tt_medsam/_vendor/tt_med_common), the shared code of the tt-med ports, Apache-2.0.
 
+Sources that the vendored Segment Anything code cites
+
+The files below are vendored under the Apache-2.0 licence of the repository they came from (see above). Their own
+comments say they took code from these projects:
+
+  code/tt_medsam/reference/segment_anything/modeling/image_encoder.py: ImageEncoderViT and its supporting functions,
+  "lightly adapted from the ViTDet backbone" of detectron2 (https://github.com/facebookresearch/detectron2,
+  Apache-2.0).
+  code/tt_medsam/reference/segment_anything/modeling/common.py: LayerNorm2d, "From" detectron2
+  detectron2/layers/batch_norm.py, "Itself from" ConvNeXt models/convnext.py at d1fa8f6
+  (https://github.com/facebookresearch/ConvNeXt, MIT, notice below).
+  code/tt_medsam/reference/segment_anything/modeling/mask_decoder.py: MLP, "Lightly adapted from" MaskFormer
+  mask_former/modeling/transformer/transformer_predictor.py (https://github.com/facebookresearch/MaskFormer).
+  MaskFormer's file says it was modified from DETR's models/detr.py
+  (https://github.com/facebookresearch/detr/blob/29901c51d7fe8712168b8d0d64351170bc0f83e0/models/detr.py, Apache-2.0).
+  DETR's MLP class is the same code as MaskFormer's (they differ only in line wrapping and docstring spacing).
+
+----- begin ConvNeXt LICENSE (d1fa8f6) -----
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+----- end ConvNeXt LICENSE -----
+
 Data
   code/tt_medsam/samples/ holds two axial CT slices (spleen_10 z=26, spleen_33 z=55) and their spleen masks from the
   Medical Segmentation Decathlon Task09_Spleen (data provider: Memorial Sloan Kettering Cancer Center; Antonelli et
